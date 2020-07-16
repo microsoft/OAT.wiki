@@ -3,12 +3,12 @@ Logical Analyzer operates by checking if Rules apply to targeted objects. This p
 # Rule Basics
 
 A `Rule` contains 
-* a `Name` string
-* a `Severity` int
-* an optional `Description` string
-* an optional List of 0 or more `Clauses` ([Clause](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs))
-* an optional boolean `Expression` string
-* an optional `Target` string naming the object type to apply to
+* `Name` string
+* `Severity` int
+* `Description` string (optional)
+* `Clauses` List<[Clause](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs)> (optional) 
+* `Expression` string (optional)
+* `Target` string naming the object type to apply to (optional)
 
 ## Rule matching
 A `Rule` matches an Object when:
@@ -23,9 +23,9 @@ A `Rule` matches an Object when:
 A `Clause` contains:
 * An `Operation` ([OPERATION](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Operation.cs))
 * A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.
-* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain any characters other than spaces and parenthesis.
-* An optional List<string>, `Data` as appropriate depending on the `Operation`.
-* An optional Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
+* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain any characters other than spaces and parentheses.
+* List<string>, `Data` as appropriate depending on the `Operation`.
+* Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
 
 ## Expressions
 
@@ -40,9 +40,9 @@ FOO OR BAR NAND NOT BAZ OR (BAT123 XOR $B@A%N)
 
 These are some examples of Invalid Expressions
 ```
-FOO BAR OR // Each clause must be separated by an operator
+FOO BAR OR     // Each clause must be separated by an operator
 ((FOO OR BAR ) // Parenthesis must be balanced
-F(OO OR BA)R // Clause Labels may not contain parenthesis
+F(OO OR BA)R   // Clause Labels may not contain parenthesis
 ```
 
 Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/BoolOperator.cs) in addition to parenthesis.
@@ -67,7 +67,7 @@ var violations = analyzer.EnumerateRuleIssues(rules)
 # Rule Examples
 
 ## Simple Rule
-This is an example of a simple rule from the [toll system demo](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs) in the tests.
+This is an example of a simple rule from the [toll system demo](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs) in the [walkthrough](https://github.com/microsoft/LogicalAnalyzer/wiki/Walkthrough).
 
 ```csharp
 new VehicleRule("Normal Car"){
