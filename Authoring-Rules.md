@@ -8,7 +8,7 @@ A `Rule` contains
 * an optional `Description` string
 * an optional List of 0 or more `Clauses` ([Clause](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs))
 * an optional boolean `Expression` string
-* an optional `Target` string
+* an optional `Target` string naming the object type to apply to
 
 ## Rule matching
 A `Rule` matches an Object when:
