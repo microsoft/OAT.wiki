@@ -129,6 +129,7 @@ new VehicleRule("Carpool Car"){
 Now we can take our list of rules and calculate the cost for each vehicle
 
 ```csharp
+// This gets the maximum severity rule that is applied and gets the cost of that rule, if no rules 0 cost
 int GetCost(Vehicle vehicle, Analyzer analyzer, IEnumerable<Rule> rules)
 {
     return ((VehicleRule)analyzer.Analyze(rules, vehicle).MaxBy(x => x.Severity).FirstOrDefault())?.Cost ?? 0;
