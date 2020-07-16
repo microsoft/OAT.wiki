@@ -2,49 +2,6 @@
 
 Logical Analyzer operates by checking if Rules apply to targeted objects. This page documents the format for specifying those rules.
 
-# Specifying Rules
-
-Rules are defined in a JSON file provided by the user or embedded in the build.  The Rules file is Deserialized into a [RuleFile](https://microsoft.github.io/AttackSurfaceAnalyzer/api/AttackSurfaceAnalyzer.Objects.RuleFile.html) Object and processed by the Analysis engine against each object with a matching [Result Type](https://microsoft.github.io/AttackSurfaceAnalyzer/api/AttackSurfaceAnalyzer.Types.RESULT_TYPE.html).
-
-This is a simple `analyses.json` file with a single rule.
-
-```json
-{
-  "Rules": [
-    {
-      "Name": "Privileged ports",
-      "Description": "Flag when privileged ports are opened.",
-      "Flag": "WARNING",
-      "ResultType": "PORT",
-      "Clauses": [
-        {
-          "Field": "port",
-          "Operation": "LT",
-          "Data": [
-            "1024"
-          ]
-        }
-      ]
-    }
-  ],
- "DefaultLevels": {
-      "PORT": "INFORMATION",
-      "FILE": "DEBUG",
-      "SERVICE": "INFORMATION",
-      "CERTIFICATE": "INFORMATION",
-      "USER": "INFORMATION",
-      "REGISTRY": "DEBUG",
-      "FIREWALL": "INFORMATION",
-      "COM": "INFORMATION",
-      "LOG": "DEBUG"
-  }
-}
-```
-
-## Rules
-
-The Rules section is a List of [Rules](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Rule.cs). If no Rules are present, only the DefaultLevels (if present) will be applied.
-
 # Rule Basics
 
 A `Rule` contains 
@@ -80,7 +37,14 @@ These are some examples of Valid Expressions:
 ```
 FOO
 FOO AND BAR
-FOO OR BAR NAND BAZ OR (BAT123 XOR $B@A%N)
+FOO OR BAR NAND NOT BAZ OR (BAT123 XOR $B@A%N)
+```
+
+These are some examples of Invalid Expressions
+```
+FOO BAR OR // Each clause must be separated by an operator
+((FOO OR BAR ) // Parenthesis must be balanced
+F(OO OR BA)R // Clause Labels may not contain parenthesis
 ```
 
 Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/BoolOperator.cs) in addition to parenthesis.
