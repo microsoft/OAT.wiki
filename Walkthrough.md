@@ -1,5 +1,3 @@
-# Walkthrough
-
 This is a quick walkthrough of using Logical Analyzer to build a toll processing system.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs)
 
 ## Our Target Object
