@@ -22,8 +22,8 @@ A `Rule` matches an Object when:
 
 A `Clause` contains:
 * An `Operation` ([OPERATION](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Operation.cs))
-* A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.
-* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain any characters other than spaces and parentheses.
+* A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used;
+* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain any characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
 * Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
 
