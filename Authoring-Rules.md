@@ -1,5 +1,3 @@
-# Analysis Rules
-
 Logical Analyzer operates by checking if Rules apply to targeted objects. This page documents the format for specifying those rules.
 
 # Rule Basics
