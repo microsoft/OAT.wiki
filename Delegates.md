@@ -59,7 +59,7 @@ public delegate bool OperationDelegate(Clause clause, IEnumerable<string>? valsT
 
 ```
 
-In the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/LogicalAnalyzer.Tests/ExpressionsTests.cs#L581) we test extending with a custom Operation 
+In the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/dc3ecb3928e73eee10f354d9a22425e1c0eee7f4/LogicalAnalyzer.Tests/ExpressionsTests.cs#L611) we test extending with a custom Operation 
 ```csharp
 var analyzer = new Analyzer();
 
