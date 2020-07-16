@@ -131,7 +131,7 @@ Now we can take our list of rules and calculate the cost for each vehicle
 ```csharp
 int GetCost(Vehicle vehicle, Analyzer analyzer, IEnumerable<Rule> rules)
 {
-    return ((VehicleRule)analyzer.Analyze(rules, vehicle).MaxBy(x => x.Severity).First()).Cost;
+    return ((VehicleRule)analyzer.Analyze(rules, vehicle).MaxBy(x => x.Severity).FirstOrDefault())?.Cost ?? 0;
 }
 ```
 
