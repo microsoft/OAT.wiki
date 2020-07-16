@@ -2,7 +2,7 @@ The Logical Analyzer has 4 Delegate extensibility points.  These allow you to ex
 
 
 ## Property Parsing
-The property parsing delegate provides a way to parse object types that Logical Analyzer doesn't support natively.
+The property parsing delegate provides a way to parse object types that Logical Analyzer doesn't support natively.  For example, parsing Dictionaries and Lists that are not string based.
 
 ```csharp
 public delegate (bool Processed, object? Result) PropertyExtractionDelegate(object? obj, string index);
