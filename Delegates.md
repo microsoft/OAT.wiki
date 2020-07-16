@@ -55,7 +55,7 @@ public static (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<Ke
 The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.
 
 ```csharp
-public delegate bool OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck);
+public delegate bool OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? before, object? after);
 
 ```
 
@@ -63,13 +63,11 @@ In the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/df5407784ff2c39
 ```csharp
 var analyzer = new Analyzer();
 
-analyzer.CustomOperationDelegate = fooOperation;
-
-bool fooOperation(clause, listValues, dictionaryValues) =>
+analyzer.CustomOperationDelegate = (clause, listValues, dictionaryValues, before, after) =>
 {
     if (clause.Operation == OPERATION.CUSTOM)
     {
-        if (clause.CustomOperation == "FOO")
+        if (clause.CustomOperation == "RETURN_TRUE")
         {
             return true;
         }
