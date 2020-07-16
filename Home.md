@@ -168,8 +168,8 @@ var motorcycle = new Vehicle()
 
 var analyzer = new Analyzer();
 
-Assert.IsTrue(GetCost(truck, analyzer, rules) == 10);// 10
-Assert.IsTrue(GetCost(car, analyzer, rules) == 3); // 3
-Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2); // 2 
-Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1); // 1
+Assert.IsTrue(GetCost(truck, analyzer, rules) == 10);
+Assert.IsTrue(GetCost(car, analyzer, rules) == 3);
+Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2);
+Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 ```
