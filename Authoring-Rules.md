@@ -87,7 +87,8 @@ new VehicleRule("Normal Car"){
 }
 ```
 ## Rule With Expression
-This is an example of a more complicated rule which uses an `OR` based `Expression` in order to match the hosts file on Windows, Linux and Mac systems with one rule.
+This is an example of a more complicated rule which uses an `OR` based `Expression` in order to match either a weight limit or a large number of axles.
+
 ```csharp
 new VehicleRule("Overweight or long")
 {
