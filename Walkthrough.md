@@ -199,17 +199,18 @@ new VehicleRule("Overweight")
 {
     Cost = 50,
     Severity = 9,
-    Expression = "Weight AND Axles",
+    Expression = "Overweight AND gt2Axles",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.CUSTOM)
+        new Clause(OPERATION.CUSTOM)
         {
+            Label = "Overweight",
             CustomOperation = "OVERWEIGHT"
         },
         new Clause("Axles", OPERATION.GT)
         {
-            Label = "Axles",
+            Label = "gt2Axles",
             Data = new List<string>()
             {
                 "2"
