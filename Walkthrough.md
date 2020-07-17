@@ -173,7 +173,9 @@ Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 
 ## Extending Logical Analyzer
 
-Next we want to create a rule that checks if a truck is over its capacity. We can extend Logical Analyzer with custom [Delegates](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates).
+The next step might be to create a rule that checks if a truck is over its capacity. 
+
+We can accomplish this by extending Logical Analyzer with custom [Delegates](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates).
 
 Our delegate for the overweight operation for example looks like this:
 ```csharp
@@ -235,7 +237,7 @@ Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
 ## Extending Rule Validation
-We also want to make sure that our rules using this new operation are valid before trying to process them so we check for what we expect to see with an Overweight rule.
+Once you have a custom operation you'll also want to ensure that rules written to that operation are valid.
 
 ```csharp
 public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
@@ -265,6 +267,9 @@ var analyzer = new Analyzer()
 {
     CustomOperationValidationDelegate = OperationValidationDelegate
 };
+
+// To get human readable default error messages
+Microsoft.CST.LogicalAnalyzer.Utils.Strings.Setup();
 
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
