@@ -260,7 +260,11 @@ public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
 
 Before processing we should validate our rules to make sure they don't have any issues.
 ```csharp
-var analyzer = new Analyzer();
+var analyzer = new Analyzer()
+{
+    CustomOperationValidationDelegate = OperationValidationDelegate
+};
+
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
 ```
