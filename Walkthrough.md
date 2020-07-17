@@ -268,9 +268,6 @@ var analyzer = new Analyzer()
     CustomOperationValidationDelegate = OperationValidationDelegate
 };
 
-// To get human readable default error messages
-Microsoft.CST.LogicalAnalyzer.Utils.Strings.Setup();
-
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
 ```
