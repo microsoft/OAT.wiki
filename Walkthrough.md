@@ -170,3 +170,97 @@ Assert.IsTrue(GetCost(car, analyzer, rules) == 3);
 Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2);
 Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 ```
+
+## Extending Logical Analyzer
+
+Next we want to create a rule that checks if a truck is over its capacity. We can extend Logical Analyzer with custom [Delegates](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates).
+
+Our delegate for the overweight operation for example looks like this:
+```csharp
+public bool OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2)
+{
+    if (clause.CustomOperation == "OVERWEIGHT")
+    {
+        if (state1 is Vehicle vehicle)
+        {
+            if (vehicle.Weight > vehicle.Capacity)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+```
+
+And the rule for overweight vehicles looks like this:
+```csharp
+new VehicleRule("Overweight")
+{
+    Cost = 50,
+    Severity = 9,
+    Expression = "Weight AND Axles",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause("Weight", OPERATION.CUSTOM)
+        {
+            CustomOperation = "OVERWEIGHT"
+        },
+        new Clause("Axles", OPERATION.GT)
+        {
+            Label = "Axles",
+            Data = new List<string>()
+            {
+                "2"
+            }
+        }
+    }
+}
+```
+
+```csharp
+var overweightTruck = new Vehicle()
+{
+    Weight = 30000,
+    Capacity = 20000,
+    Axles = 5,
+    Occupants = 1
+};
+
+var analyzer = new Analyzer();
+analyzer.CustomOperationDelegate = OperationDelegate;
+Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
+```
+
+## Extending Rule Validation
+We also want to make sure that our rules using this new operation are valid before trying to process them so we check for what we expect to see with an Overweight rule.
+
+```csharp
+public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
+{
+    if (c.CustomOperation == "OVERWEIGHT")
+    {
+        if (r.Target != "Vehicle")
+        {
+            yield return new Violation("Overweight operation requires a Vehicle object", r, c);
+        }
+
+        if (c.Data != null || c.DictData != null)
+        {
+            yield return new Violation("Overweight operation takes no data.", r, c);
+        }
+    }
+    else
+    {
+        yield return new Violation($"{c.CustomOperation} is unsupported", r, c);
+    }
+}
+```
+
+Before processing we should validate our rules to make sure they don't have any issues.
+```csharp
+var analyzer = new Analyzer();
+var issues = analyzer.EnumerateRuleIssues(rules);
+Assert.IsFalse(issues.Any());
+```
