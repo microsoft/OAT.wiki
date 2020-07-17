@@ -8,22 +8,22 @@ A `Rule` contains
 * `Description` string (optional)
 * `Clauses` List<[Clause](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs)> (optional) 
 * `Expression` string (optional)
-* `Target` string naming the object type to apply to (optional)
+* `Target` string - Name of the object to apply to (optional)
 
 ## Rule matching
 A `Rule` matches an Object when:
 * The Object's type maps to the specified `Target` OR `Target` is null
 * AND any of
-    1. the rule has no `Clauses` 
-    2. the rule has no `Expression` AND all its `Clauses` are true
-    3. the evaluation of the `Expression` is true
+    1. The rule has no `Clauses` 
+    2. The rule has no `Expression` AND all its `Clauses` are true
+    3. The evaluation of the `Expression` is true
 
 ## Clause Basics
 
 A `Clause` contains:
 * An `Operation` ([OPERATION](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Operation.cs))
-* A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used;
-* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain any characters other than whitespace and parentheses.
+* A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used.
+* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
 * Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
 
@@ -90,7 +90,7 @@ new VehicleRule("Normal Car"){
 This is an example of a more complicated rule which uses an `OR` based `Expression` in order to match either a weight limit or a large number of axles.
 
 ```csharp
-new VehicleRule("Overweight or long")
+new VehicleRule("Heavy or long")
 {
     Cost = 10,
     Severity = 3,
