@@ -15,7 +15,9 @@ var analyzer = new Analyzer();
 var rulesWhichApply = analyzer.Analyze(rules,target);
 ```
 
-Check the other Wiki pages for advanced uses.
+## Detailed Usage
+
+Check the [Walkthrough](https://github.com/microsoft/LogicalAnalyzer/wiki/Walkthrough) for a detailed example of usage.
 
 # Contributing
 
