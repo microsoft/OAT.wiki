@@ -303,42 +303,48 @@ class DriverLicense
     public Endorsements Endorsements { get; set; }
     public DateTime Expiration { get; set; }
 }
+
+[Flags]
+enum Endorsements
+{
+    Motorcycle,
+    Auto,
+    CDL
+}
 ```
 
-And we create some basic rules for our weigh station.  First we want want to check to make sure the driver has a cdl.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
+And we create some basic rules for our weigh station.  First we want want to check to make sure the driver has a CDL.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
 ```csharp
-    new VehicleRule("No CDL")
+new VehicleRule("No CDL")
+{
+    Cost = 100,
+    Severity = 3,
+    Target = "Vehicle",
+    Expression = "NOT Has_Cdl",
+    Clauses = new List<Clause>()
     {
-        Cost = 100,
-        Severity = 3,
-        Target = "Vehicle",
-        Expression = "NOT Has_Cdl",
-        Clauses = new List<Clause>()
+        new Clause("Driver.License.Endorsements", OPERATION.CONTAINS)
         {
-            new Clause("Driver.License.Endorsements", OPERATION.CONTAINS)
+            Label = "Has_Cdl",
+            Data = new List<string>()
             {
-                Label = "Has_Cdl",
-                Data = new List<string>()
-                {
-                    "CDL"
-                }
+                "CDL"
             }
         }
     }
+}
 ```
 Next we might also want to check that the license isn't expired.
 ```csharp
-    new VehicleRule("Expired License"){
-        Cost = 75,
-        Severity = 1,
-        Target = "Vehicle",
-        Clauses = new List<Clause>()
-        {
-            new Clause("Driver.License.Expiration", OPERATION.IS_EXPIRED)
-            {
-            }
-        }
+new VehicleRule("Expired License"){
+    Cost = 75,
+    Severity = 1,
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause("Driver.License.Expiration", OPERATION.IS_EXPIRED);
     }
+}
 ```
 Lets Create some trucks and run them through.
 ```csharp
@@ -401,9 +407,7 @@ var analyzer = new Analyzer();
 analyzer.CustomOperationDelegates.Add(OperationDelegate);
 analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
 
-var issues = analyzer.EnumerateRuleIssues(rules).ToList();
-
-Assert.IsFalse(issues.Any()); // No issues with our rules
+Assert.IsFalse(analyzer.EnumerateRuleIssues(rules).Any()); // No issues with our rules
 
 Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
 Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight"));
