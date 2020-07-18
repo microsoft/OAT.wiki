@@ -179,7 +179,7 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public (book Applies, book Result) OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2)
+public (bool Applies, bool Result) OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2)
 {
     if (clause.CustomOperation == "OVERWEIGHT")
     {
