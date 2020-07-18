@@ -240,6 +240,17 @@ analyzer.CustomOperationDelegates.Add(OperationDelegate);
 Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
+Before processing we should validate our rules to make sure they don't have any issues.
+
+If we haven't declared a validation delegate that declares it has validated the clause the rules will fail to validate.
+```csharp
+var analyzer = new Analyzer();
+
+var issues = analyzer.EnumerateRuleIssues(rules); // 1 issue
+Assert.IsTrue(issues.Any());
+```
+To fix this we write a validation delegate and add it to the analyzer
+```csharp
 ## Extending Rule Validation
 Once you have a custom operation you'll also want to ensure that rules written to that operation are valid.
 
@@ -260,13 +271,9 @@ public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
     }
 }
 ```
-
-Before processing we should validate our rules to make sure they don't have any issues.
-```csharp
-var analyzer = new Analyzer()
-{
-    CustomOperationValidationDelegates = new List<ValidationDelegate>(){OperationValidationDelegate}
-};
+Now we add our custom delegate and we should be able to validate without issue.
+```
+analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
 
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
@@ -333,7 +340,7 @@ Next we might also want to check that the license isn't expired.
         }
     }
 ```
-Lets run some trucks through it and check our rules.
+Lets Create some trucks and run them through.
 ```csharp
 var truck = new Vehicle()
 {
