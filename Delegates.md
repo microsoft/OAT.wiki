@@ -15,7 +15,8 @@ public static (bool, object?) ParseCustomAsaProperties(object? obj, string index
     switch (obj)
     {
         case Dictionary<(TpmAlgId, uint), byte[]> algDict:
-            var elements = Convert.ToString(index, CultureInfo.InvariantCulture)?.Trim('(').Trim(')').Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var elements = Convert.ToString(index, CultureInfo.InvariantCulture)?
+                .Trim('(').Trim(')').Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             if (Enum.TryParse(typeof(TpmAlgId), elements.First(), out object? result) &&
                 result is TpmAlgId Algorithm && uint.TryParse(elements.Last(), out uint Index) &&
                 algDict.TryGetValue((Algorithm, Index), out byte[]? byteArray))
@@ -35,7 +36,8 @@ public static (bool, object?) ParseCustomAsaProperties(object? obj, string index
 The value extraction property provides an extension mechanism to provide a way to turn an object into extracted strings for Logical Analyzer to compare.
 
 ```csharp
-public delegate (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<KeyValuePair<string, string>> dictExtracted) ObjectToValuesDelegate(object? obj);
+public delegate (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<KeyValuePair<string, string>> dictExtracted)
+    ObjectToValuesDelegate(object? obj);
 
 ```
 
@@ -55,7 +57,9 @@ public static (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<Ke
 The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.
 
 ```csharp
-public delegate (bool Applies, bool Result) OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? before, object? after);
+public delegate (bool Applies, bool Result) OperationDelegate(Clause clause, 
+    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, 
+    object? before, object? after);
 
 ```
 
