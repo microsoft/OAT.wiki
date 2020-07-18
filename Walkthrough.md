@@ -373,8 +373,8 @@ var issues = analyzer.EnumerateRuleIssues(rules).ToList();
 
 Assert.IsFalse(issues.Any());
 
-Assert.IsTrue(GetCost(truck, analyzer, rules) == 0);// Compliant
-Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50); // Overweight
-Assert.IsTrue(GetCost(noCdl, analyzer, rules) == 100); // No CDL
-Assert.IsTrue(GetCost(expiredLicense, analyzer, rules) == 75); // Expired License
+Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
+Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight"));
+Assert.IsTrue(analyzer.Analyze(rules, noCdl).Any(x => x.Name == "No CDL"));
+Assert.IsTrue(analyzer.Analyze(rules, expiredLicense).Any(x => x.Name == "Expired License"));
 ```
