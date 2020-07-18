@@ -36,8 +36,10 @@ public static (bool, object?) ParseCustomAsaProperties(object? obj, string index
 The value extraction property provides an extension mechanism to provide a way to turn an object into extracted strings for Logical Analyzer to compare.
 
 ```csharp
-public delegate (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<KeyValuePair<string, string>> dictExtracted)
-    ObjectToValuesDelegate(object? obj);
+public delegate (bool Processed, 
+    IEnumerable<string> valsExtracted, 
+    IEnumerable<KeyValuePair<string, string>> dictExtracted)
+        ObjectToValuesDelegate(object? obj);
 
 ```
 
