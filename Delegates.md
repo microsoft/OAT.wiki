@@ -52,7 +52,10 @@ public static (bool Processed,
 {
     if (obj is Dictionary<(TpmAlgId, uint), byte[]> algDict)
     {
-        return (true,Array.Empty<string>(), algDict.ToList().Select(x => new KeyValuePair<string, string>(x.Key.ToString(), Convert.ToBase64String(x.Value))).ToList());
+        return (true,Array.Empty<string>(), algDict.ToList()
+            .Select(x => 
+                new KeyValuePair<string, string>(x.Key.ToString(), Convert.ToBase64String(x.Value)))
+                    .ToList());
     }
     return (false, Array.Empty<string>(), Array.Empty<KeyValuePair<string,string>>());
 }
