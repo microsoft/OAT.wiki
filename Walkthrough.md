@@ -1,6 +1,9 @@
-This is a quick walkthrough of using Logical Analyzer to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs)
+# Objective
 
-## Our Target Object
+This is a quick walkthrough of using Logical Analyzer to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs) as a runnable demo.
+
+## Toll Booth
+### Our Target Object
 
 In this case we are going to be operating on Vehicles.  So we create a simple vehicle class with a mix of fields and properties.
 ```csharp
@@ -12,7 +15,7 @@ class Vehicle
 }
 ```
 
-## Our Rules
+### Our Rules
 
 Lets start with a basic rule. Vehicles over 1000 weight need to pay a toll.
 
@@ -120,9 +123,11 @@ new VehicleRule("Carpool Car"){
 }
 ```
 
-## Putting It Together
+### Putting It Together
 
-Now we can take our list of rules and calculate the cost for each vehicle
+Now we can take our list of rules and calculate the cost for each vehicle.
+
+MaxBy is from [MoreLinq](https://github.com/morelinq/MoreLINQ)
 
 ```csharp
 // This gets the maximum severity rule that is applied and gets the cost of that rule, if no rules 0 cost
@@ -172,12 +177,13 @@ Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2);
 Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 ```
 
-## Extending Logical Analyzer
+## Extending Logical Analyzer with an Operation
 
 The next step might be to create a rule that checks if a truck is over its capacity. 
 
 We can accomplish this by extending Logical Analyzer with custom [Delegates](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates).
 
+### Delegate Declaration
 Our delegate for the overweight operation for example looks like this:
 ```csharp
 public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause, 
@@ -199,6 +205,7 @@ public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause,
 }
 ```
 
+### Rule
 And the rule for overweight vehicles looks like this:
 ```csharp
 new VehicleRule("Overweight")
@@ -226,20 +233,7 @@ new VehicleRule("Overweight")
 }
 ```
 
-```csharp
-var overweightTruck = new Vehicle()
-{
-    Weight = 30000,
-    Capacity = 20000,
-    Axles = 5,
-    Occupants = 1
-};
-
-var analyzer = new Analyzer();
-analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
-Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
-```
-
+### Validating Your Custom Operation Rule
 Before processing we should validate our rules to make sure they don't have any issues.
 
 If we haven't declared a validation delegate that declares it has validated the clause the rules will fail to validate.
@@ -250,9 +244,6 @@ var issues = analyzer.EnumerateRuleIssues(rules); // 1 issue
 Assert.IsTrue(issues.Any());
 ```
 To fix this we write a validation delegate and add it to the analyzer
-```csharp
-## Extending Rule Validation
-Once you have a custom operation you'll also want to ensure that rules written to that operation are valid.
 
 ```csharp
 public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
@@ -272,23 +263,36 @@ public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clau
 }
 ```
 Now we add our custom delegate and we should be able to validate without issue.
-```
+```csharp
 analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
 
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
 ```
+### Processing
+Now that we're ready to process let's make an overweight truck and check it with the analyzer.
+```csharp
+var overweightTruck = new Vehicle()
+{
+    Weight = 30000,
+    Capacity = 20000,
+    Axles = 5,
+    Occupants = 1
+};
 
-## More Complex Objects
+var analyzer = new Analyzer();
+analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
+Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
+```
 
-Let's say we want to leverage our toll processor and create some logic for a weigh station. This requires some more complex objects:
+## Weigh Station
+
+Let's say we want to leverage our toll processor and create some logic for a weigh station. The data available about each vehicle at a weight station is larger so we need more complex objects to represent it.
 
 ```csharp
 class Vehicle
 {
     public int Weight;
-    public int Axles { get; set; }
-    public int Occupants { get; set; }
     public int Capacity { get; set; }
     public Driver? Driver { get; set; }
 }
@@ -312,8 +316,8 @@ enum Endorsements
     CDL
 }
 ```
-
-And we create some basic rules for our weigh station.  First we want want to check to make sure the driver has a CDL.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
+### Accessing an Enum Flags subproperty
+For our first rule, we want want to check to make sure the driver has a CDL.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
 ```csharp
 new VehicleRule("No CDL")
 {
@@ -334,6 +338,7 @@ new VehicleRule("No CDL")
     }
 }
 ```
+### Accessing a DateTime subproperty
 Next we might also want to check that the license isn't expired.
 ```csharp
 new VehicleRule("Expired License"){
@@ -346,6 +351,7 @@ new VehicleRule("Expired License"){
     }
 }
 ```
+### Processing
 Lets Create some trucks and run them through.
 ```csharp
 var truck = new Vehicle()
@@ -404,6 +410,7 @@ var noCdl = new Vehicle()
 };
 
 var analyzer = new Analyzer();
+// We are using the Delegates defined in the Toll Booth example
 analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
 analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
 
