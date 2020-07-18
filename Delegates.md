@@ -45,7 +45,10 @@ public delegate (bool Processed,
 
 In [Attack Surface Analyzer](https://github.com/microsoft/AttackSurfaceAnalyzer/) we also extend Value extraction to support our usage of TpmAlgId in dictionaries. [link](https://github.com/microsoft/AttackSurfaceAnalyzer/blob/ed94a33f6b3c9884bda995e1e03c5ac533e3f559/Lib/Utils/AsaAnalyzer.cs#L43)
 ```csharp
-public static (bool Processed, IEnumerable<string> valsExtracted, IEnumerable<KeyValuePair<string, string>> dictExtracted) ParseCustomAsaObjectValues(object? obj)
+public static (bool Processed, 
+    IEnumerable<string> valsExtracted, 
+    IEnumerable<KeyValuePair<string, string>> dictExtracted) 
+        ParseCustomAsaObjectValues(object? obj)
 {
     if (obj is Dictionary<(TpmAlgId, uint), byte[]> algDict)
     {
