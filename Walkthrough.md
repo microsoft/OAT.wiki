@@ -321,7 +321,7 @@ And we create some basic rules for our weigh station.  First we want want to che
                 }
             }
         }
-    },
+    }
 ```
 Next we might also want to check that the license isn't expired.
 ```csharp
@@ -336,7 +336,6 @@ Next we might also want to check that the license isn't expired.
             }
         }
     }
-};
 ```
 Lets run some trucks through it and check our rules.
 ```csharp
