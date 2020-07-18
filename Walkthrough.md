@@ -1,4 +1,4 @@
-This is a quick walkthrough of using Logical Analyzer to build a toll processing system.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs)
+This is a quick walkthrough of using Logical Analyzer to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs)
 
 ## Our Target Object
 
@@ -270,4 +270,110 @@ var analyzer = new Analyzer()
 
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
+```
+
+## More Complex Objects
+
+Let's say we want to leverage our toll processor and create some logic for a weigh station. This requires some more complex objects:
+
+```csharp
+class Vehicle
+{
+    public int Weight;
+    public int Axles { get; set; }
+    public int Occupants { get; set; }
+    public int Capacity { get; set; }
+    public Driver? Driver { get; set; }
+}
+
+class Driver
+{
+    public DriverLicense? License { get; set; }
+}
+
+class DriverLicense
+{
+    public Endorsements Endorsements { get; set; }
+    public DateTime Expiration { get; set; }
+}
+```
+
+And we create some basic rules for our weigh station.  First we want want to check to make sure the driver has a cdl.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
+```csharp
+    new VehicleRule("No CDL")
+    {
+        Cost = 100,
+        Severity = 3,
+        Target = "Vehicle",
+        Expression = "NOT Has_Cdl",
+        Clauses = new List<Clause>()
+        {
+            new Clause("Driver.License.Endorsements", OPERATION.CONTAINS)
+            {
+                Label = "Has_Cdl",
+                Data = new List<string>()
+                {
+                    "CDL"
+                }
+            }
+        }
+    },
+```
+Next we might also want to check that the license isn't expired.
+```csharp
+    new VehicleRule("Expired License"){
+        Cost = 75,
+        Severity = 1,
+        Target = "Vehicle",
+        Clauses = new List<Clause>()
+        {
+            new Clause("Driver.License.Expiration", OPERATION.IS_EXPIRED)
+            {
+            }
+        }
+    }
+};
+```
+Lets run some trucks through it and check our rules.
+```csharp
+var truck = new Vehicle()
+{
+    Weight = 20000,
+    Capacity = 20000,
+    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+};
+
+var overweightTruck = new Vehicle()
+{
+    Weight = 30000,
+    Capacity = 20000,
+    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+};
+
+var expiredLicense = new Vehicle()
+{
+    Weight = 20000,
+    Capacity = 20000,
+    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(-1) } }
+};
+
+var noCdl = new Vehicle()
+{
+    Weight = 20000,
+    Capacity = 20000,
+    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+};
+
+var analyzer = new Analyzer();
+analyzer.CustomOperationDelegates.Add(OperationDelegate);
+analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
+
+var issues = analyzer.EnumerateRuleIssues(rules).ToList();
+
+Assert.IsFalse(issues.Any());
+
+Assert.IsTrue(GetCost(truck, analyzer, rules) == 0);// Compliant
+Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50); // Overweight
+Assert.IsTrue(GetCost(noCdl, analyzer, rules) == 100); // No CDL
+Assert.IsTrue(GetCost(expiredLicense, analyzer, rules) == 75); // Expired License
 ```
