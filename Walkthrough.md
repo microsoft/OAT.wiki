@@ -232,7 +232,7 @@ var overweightTruck = new Vehicle()
 };
 
 var analyzer = new Analyzer();
-analyzer.CustomOperationDelegate = OperationDelegate;
+analyzer.CustomOperationDelegates.Add(OperationDelegate);
 Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
@@ -265,7 +265,7 @@ Before processing we should validate our rules to make sure they don't have any 
 ```csharp
 var analyzer = new Analyzer()
 {
-    CustomOperationValidationDelegate = OperationValidationDelegate
+    CustomOperationValidationDelegates = new List<ValidationDelegate>(){OperationValidationDelegate}
 };
 
 var issues = analyzer.EnumerateRuleIssues(rules);
