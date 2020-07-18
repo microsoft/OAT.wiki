@@ -128,7 +128,8 @@ Now we can take our list of rules and calculate the cost for each vehicle
 // This gets the maximum severity rule that is applied and gets the cost of that rule, if no rules 0 cost
 int GetCost(Vehicle vehicle, Analyzer analyzer, IEnumerable<Rule> rules)
 {
-    return ((VehicleRule)analyzer.Analyze(rules, vehicle).MaxBy(x => x.Severity).FirstOrDefault())?.Cost ?? 0;
+    return ((VehicleRule)analyzer.Analyze(rules, vehicle)
+        .MaxBy(x => x.Severity).FirstOrDefault())?.Cost ?? 0;
 }
 ```
 
@@ -179,7 +180,9 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public (bool Applies, bool Result) OperationDelegate(Clause clause, IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2)
+public (bool Applies, bool Result) OperationDelegate(Clause clause, 
+    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, 
+    object? state1, object? state2)
 {
     if (clause.CustomOperation == "OVERWEIGHT")
     {
@@ -341,28 +344,55 @@ var truck = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+    Driver = new Driver() { 
+        License = new DriverLicense() 
+        { 
+            Endorsements = Endorsements.CDL | Endorsements.Auto, 
+            Expiration = DateTime.Now.AddYears(1) 
+        } 
+    }
 };
 
 var overweightTruck = new Vehicle()
 {
     Weight = 30000,
     Capacity = 20000,
-    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+    Driver = new Driver() 
+    { 
+        License = new DriverLicense() 
+        { 
+            Endorsements = Endorsements.CDL | Endorsements.Auto, 
+            Expiration = DateTime.Now.AddYears(1) 
+        } 
+    }
 };
 
 var expiredLicense = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.CDL | Endorsements.Auto, Expiration = DateTime.Now.AddYears(-1) } }
+    Driver = new Driver() 
+    { 
+        License = new DriverLicense() 
+        { 
+            Endorsements = Endorsements.CDL | Endorsements.Auto, 
+            Expiration = DateTime.Now.AddYears(-1) 
+        } 
+    }
 };
 
 var noCdl = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() { License = new DriverLicense() { Endorsements = Endorsements.Auto, Expiration = DateTime.Now.AddYears(1) } }
+    Driver = new Driver() 
+    { 
+        License = new DriverLicense() 
+        { 
+            Endorsements = Endorsements.Auto, 
+            Expiration = DateTime.Now.AddYears(1) 
+        } 
+    }
 };
 
 var analyzer = new Analyzer();
@@ -371,7 +401,7 @@ analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
 
 var issues = analyzer.EnumerateRuleIssues(rules).ToList();
 
-Assert.IsFalse(issues.Any());
+Assert.IsFalse(issues.Any()); // No issues with our rules
 
 Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
 Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight"));
