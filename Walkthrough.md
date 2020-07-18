@@ -258,10 +258,6 @@ public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
             yield return new Violation("Overweight operation takes no data.", r, c);
         }
     }
-    else
-    {
-        yield return new Violation($"{c.CustomOperation} is unsupported", r, c);
-    }
 }
 ```
 
