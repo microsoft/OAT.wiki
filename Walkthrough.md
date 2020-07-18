@@ -180,7 +180,7 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public (bool Applies, bool Result) OperationDelegate(Clause clause, 
+public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause, 
     IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, 
     object? state1, object? state2)
 {
@@ -236,7 +236,7 @@ var overweightTruck = new Vehicle()
 };
 
 var analyzer = new Analyzer();
-analyzer.CustomOperationDelegates.Add(OperationDelegate);
+analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
 Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
@@ -255,7 +255,7 @@ To fix this we write a validation delegate and add it to the analyzer
 Once you have a custom operation you'll also want to ensure that rules written to that operation are valid.
 
 ```csharp
-public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
+public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
 {
     if (c.CustomOperation == "OVERWEIGHT")
     {
@@ -273,7 +273,7 @@ public IEnumerable<Violation> OperationValidationDelegate(Rule r, Clause c)
 ```
 Now we add our custom delegate and we should be able to validate without issue.
 ```
-analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
+analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
 
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
@@ -404,8 +404,8 @@ var noCdl = new Vehicle()
 };
 
 var analyzer = new Analyzer();
-analyzer.CustomOperationDelegates.Add(OperationDelegate);
-analyzer.CustomOperationValidationDelegates.Add(OperationValidationDelegate);
+analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
+analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
 
 Assert.IsFalse(analyzer.EnumerateRuleIssues(rules).Any()); // No issues with our rules
 
