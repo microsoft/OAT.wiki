@@ -75,7 +75,7 @@ In the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/dc3ecb3928e73ee
 ```csharp
 var analyzer = new Analyzer();
 
-analyzer.CustomOperationDelegate = (clause, listValues, dictionaryValues, before, after) =>
+analyzer.CustomOperationDelegates.Add((clause, listValues, dictionaryValues, before, after) =>
 {
     if (clause.Operation == OPERATION.CUSTOM)
     {
@@ -85,32 +85,32 @@ analyzer.CustomOperationDelegate = (clause, listValues, dictionaryValues, before
         }
     }
     return false;
-};
+});
 ```
 
 ### Rule Validation
 If you want to perform extra validation on your rules (for example after adding a custom operation) you can also extend the rule verification process with your own delegate.
 
 ```csharp
-public delegate IEnumerable<Violation> ValidationDelegate(Rule r, Clause c);
+public delegate (bool Applies, IEnumerable<Violation> Violations) ValidationDelegate(Rule r, Clause c);
 ```
 
 The [tests](https://github.com/microsoft/LogicalAnalyzer/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/LogicalAnalyzer.Tests/ExpressionsTests.cs#L903) contain this example of adding a validation delegate.
 ```csharp
-analyzer.CustomOperationValidationDelegate = parseFooOperations;
+analyzer.CustomOperationValidationDelegates.Add(parseFooOperations);
 
-IEnumerable<Violation> parseFooOperations(Rule r, Clause c)
+(bool Applies, IEnumerable<Violation> Violations) parseFooOperations(Rule r, Clause c)
 {
     switch (c.CustomOperation)
     {
         case "FOO":
             if (!c.Data.Any())
             {
-                yield return new Violation("FOO Operation expects data", r, c);
+                return (true, new Violation[] {new Violation("FOO Operation expects data", r, c)});
             }
             break;
         default:
-            yield return new Violation($"{c.CustomOperation} is unexpected", r, c);
+            return (false, Array.Empty<Violation>());
             break;
     }
 };
