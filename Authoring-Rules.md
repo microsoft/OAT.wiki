@@ -1,4 +1,4 @@
-Logical Analyzer operates by checking if Rules apply to targeted objects. This page documents the format for specifying those rules.
+OAT operates by checking if Rules apply to targeted objects. This page documents the format for specifying those rules.
 
 # Rule Basics
 
@@ -6,7 +6,7 @@ A `Rule` contains
 * `Name` string
 * `Severity` int
 * `Description` string (optional)
-* `Clauses` List<[Clause](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs)> (optional) 
+* `Clauses` List<[Clause](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs)> (optional) 
 * `Expression` string (optional)
 * `Target` string - Name of the object to apply to (optional)
 
@@ -21,7 +21,7 @@ A `Rule` matches an Object when:
 ## Clause Basics
 
 A `Clause` contains:
-* An `Operation` ([OPERATION](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Operation.cs))
+* An `Operation` ([OPERATION](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs))
 * A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used.
 * A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
@@ -45,7 +45,7 @@ FOO BAR OR     // Each clause must be separated by an operator
 F(OO OR BA)R   // Clause Labels may not contain parenthesis
 ```
 
-Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/BoolOperator.cs) in addition to parenthesis.
+Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/OAT/blob/main/OAT/BoolOperator.cs) in addition to parenthesis.
 
 ```
 OR
@@ -67,7 +67,7 @@ var violations = analyzer.EnumerateRuleIssues(rules)
 # Rule Examples
 
 ## Simple Rule
-This is an example of a simple rule from the [toll system demo](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs) in the [walkthrough](https://github.com/microsoft/LogicalAnalyzer/wiki/Walkthrough).
+This is an example of a simple rule from the [toll system demo](https://github.com/microsoft/OAT/blob/main/OAT.Tests/VehicleDemo.cs) in the [walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough).
 
 ```csharp
 new VehicleRule("Normal Car"){
