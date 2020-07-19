@@ -1,12 +1,12 @@
-Logical Analyzer is a rules processing engine to apply provided rules against arbitrary objects
+Object Anaylsis Toolkit (OAT) is a rules processing engine to apply provided rules against arbitrary objects
 
-* [Rules](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Rule.cs) contain a Target, a Severity, a boolean Expression and a List of [Clauses](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs) which are applied to the targeted object.
-* [Clauses](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Clause.cs) perform a specified [Operation](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer/Operation.cs) on a specified Field of a Target.  The Field can be any property or subproperty or field of the object specified with dot notation to separate levels. 
-* The Analyzer has 4 [Delegate](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates) extensibility points.
+* [Rules](https://github.com/microsoft/OAT/blob/main/OAT/Rule.cs) contain a Target, a Severity, a boolean Expression and a List of [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) which are applied to the targeted object.
+* [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) perform a specified [Operation](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) on a specified Field of a Target.  The Field can be any property or subproperty or field of the object specified with dot notation to separate levels. 
+* The Analyzer has 4 [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) extensibility points.
 
 ## Basic Usage
 
-The basic usage of Logical Analyzer is applying rules to targets using the Analyze function.
+The basic usage of OAT is applying rules to targets using the Analyze function.
 
 ```csharp
 object target;
@@ -17,7 +17,7 @@ var rulesWhichApply = analyzer.Analyze(rules,target);
 
 ## Detailed Usage
 
-Check the [Walkthrough](https://github.com/microsoft/LogicalAnalyzer/wiki/Walkthrough) for a detailed example of usage.
+Check the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) for a detailed example of usage.
 
 # Contributing
 
