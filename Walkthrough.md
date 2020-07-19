@@ -1,6 +1,6 @@
 # Objective
 
-This is a quick walkthrough of using Logical Analyzer to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/main/LogicalAnalyzer.Tests/VehicleDemo.cs) as a runnable demo.
+This is a quick walkthrough of using OAT to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/OAT/blob/main/OAT.Tests/VehicleDemo.cs) as a runnable demo.
 
 ## Toll Booth
 ### Our Target Object
@@ -181,7 +181,7 @@ Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 
 The next step might be to create a rule that checks if a truck is over its capacity. 
 
-We can accomplish this by extending Logical Analyzer with custom [Delegates](https://github.com/microsoft/LogicalAnalyzer/wiki/Delegates).
+We can accomplish this by extending Logical Analyzer with custom [Delegates](https://github.com/microsoft/OAT/wiki/Delegates).
 
 ### Delegate Declaration
 Our delegate for the overweight operation for example looks like this:
