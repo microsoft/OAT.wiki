@@ -1,4 +1,4 @@
-The Logical Analyzer has 4 Delegate extensibility points.  These allow you to extend the functionality of Logical Analyzer to your own custom operations and arbitrary complex objects.
+The OAT Analyzer has 4 Delegate extensibility points.  These allow you to extend the functionality of the Analyzer to your own custom operations and arbitrary complex objects.
 
 
 ## Property Parsing
@@ -71,7 +71,7 @@ public delegate (bool Applies, bool Result) OperationDelegate(Clause clause,
 
 ```
 
-In the [tests](https://github.com/microsoft/LogicalAnalyzer/blob/dc3ecb3928e73eee10f354d9a22425e1c0eee7f4/LogicalAnalyzer.Tests/ExpressionsTests.cs#L611) we test extending with a custom Operation 
+In the [tests](https://github.com/microsoft/OAT/blob/dc3ecb3928e73eee10f354d9a22425e1c0eee7f4/OAT.Tests/ExpressionsTests.cs#L611) we test extending with a custom Operation 
 ```csharp
 var analyzer = new Analyzer();
 
@@ -95,7 +95,7 @@ If you want to perform extra validation on your rules (for example after adding 
 public delegate (bool Applies, IEnumerable<Violation> Violations) ValidationDelegate(Rule r, Clause c);
 ```
 
-The [tests](https://github.com/microsoft/LogicalAnalyzer/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/LogicalAnalyzer.Tests/ExpressionsTests.cs#L903) contain this example of adding a validation delegate.
+The [tests](https://github.com/microsoft/OAT/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/OAT.Tests/ExpressionsTests.cs#L903) contain this example of adding a validation delegate.
 ```csharp
 analyzer.CustomOperationValidationDelegates.Add(parseFooOperations);
 
