@@ -21,7 +21,7 @@ A `Rule` matches an Object when:
 ## Clause Basics
 
 A `Clause` contains:
-* An `Operation` ([OPERATION](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs))
+* An `Operation` - see [Operations](https://github.com/microsoft/OAT/wiki/Operations)
 * A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used.
 * A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
