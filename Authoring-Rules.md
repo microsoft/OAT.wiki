@@ -26,6 +26,7 @@ A `Clause` contains:
 * A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
 * Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
+* `Invert`, a boolean indicating if the result of the Clause should be inverted
 
 ## Expressions
 
