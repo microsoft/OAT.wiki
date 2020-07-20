@@ -311,9 +311,9 @@ class DriverLicense
 [Flags]
 enum Endorsements
 {
-    Motorcycle,
-    Auto,
-    CDL
+    Motorcycle = 1,
+    Auto = 2,
+    CDL = 4
 }
 ```
 ### Accessing an Enum Flags subproperty
