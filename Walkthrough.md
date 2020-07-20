@@ -317,19 +317,22 @@ enum Endorsements
 }
 ```
 ### Accessing an Enum Flags subproperty
-For our first rule, we want want to check to make sure the driver has a CDL.  We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
+For our first rule, we want want to check to make sure the driver has a CDL.  
+
+We can directly access the Endorsements field using dot notation and use the Contains operation on the Enum Flags.
+
+Note that the Invert property here inverts the result of the clause.
 ```csharp
 new VehicleRule("No CDL")
 {
     Cost = 100,
     Severity = 3,
     Target = "Vehicle",
-    Expression = "NOT Has_Cdl",
     Clauses = new List<Clause>()
     {
         new Clause("Driver.License.Endorsements", OPERATION.CONTAINS)
         {
-            Label = "Has_Cdl",
+            Invert = true,
             Data = new List<string>()
             {
                 "CDL"
