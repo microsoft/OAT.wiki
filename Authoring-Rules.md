@@ -44,6 +44,8 @@ These are some examples of Invalid Expressions
 FOO BAR OR     // Each clause must be separated by an operator
 ((FOO OR BAR ) // Parenthesis must be balanced
 F(OO OR BA)R   // Clause Labels may not contain parenthesis
+F OO OR B AR   // Clause Labels may not contain spaces
+FOO O R BAR    // Operations may not contain spaces
 ```
 
 Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/OAT/blob/main/OAT/BoolOperator.cs) in addition to parenthesis.
