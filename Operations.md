@@ -395,7 +395,7 @@ public void VerifyEndsWithOperator()
 ## STARTS_WITH
 Checks if any of the strings extracted start with the provided data.
 ### Takes
-`Data` - A `List<string>` of potential endings
+`Data` - A `List<string>` of potential starts
 ### Returns
 `true` if any of the strings in `valsToCheck` start with any of the strings in `Data`
 ### Example
