@@ -1,10 +1,16 @@
 Operations are defined in the [OPERATION](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) enum.
 
-All Operations have access to some data:
+All Operations by default have access to some data:
 * `state1` The first object state provided.
 * `state2` The second object state provided.
 
-In addition, many operations take argument data either in the form of a `List<string>` called `Data` or a `List<KeyValuePair<string,string>>` called `DictData`.
+In addition some operations call 'ObjectToValues' which attempts to convert the object into string representations.
+* `valsToCheck` a `List<string>`
+* `dictToCheck` a `List<KeyValuePair<string,string>>`
+
+In addition, many operations take argument data either in the form of:
+* A `List<string>` called `Data`
+* A `List<KeyValuePair<string,string>>` called `DictData`.
 
 ## REGEX
 Performs regular expression matching using the provided Data.
