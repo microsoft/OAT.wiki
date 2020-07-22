@@ -1,8 +1,6 @@
 Operations are defined in the [OPERATION](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) enum.
 
 All Operations have access to some data:
-* `valsToCheck` The strings extracted from Properties, Fields or Lists.
-* `dictToCheck` The strings extracted from Dictionaries.
 * `state1` The first object state provided.
 * `state2` The second object state provided.
 
@@ -14,6 +12,8 @@ Performs regular expression matching using the provided Data.
 `Data` - `List<strings>` of Regular Expressions to match
 ### Returns
 `true` when any of the Regexes in Data match any of the `valsToCheck` values extracted from the Field 
+### Captures
+A `RegexCapture` containing the `Match` resulting from the regex call.
 
 ### Example
 From https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L871-L895
@@ -52,6 +52,10 @@ Simple equals operation.
 `Data` - `List<string>` to check equality
 ### Returns
 `true` when any of the strings in `Data` are in `valsToCheck`
+### Captures
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is multiple strings
+
 ### Example
 https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L455-L484
 ```csharp
@@ -104,9 +108,11 @@ public void VerifyEqOperator()
 Simple Not equals operation.
 ### Takes
 `Data` - `List<string>` to check equality
-
 ### Returns
 `true` when none of the strings in `Data` are in `valsToCheck`
+### Captures
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is multiple strings
 
 ### Example
 From https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L532-L561
@@ -157,15 +163,19 @@ public void VerifyNeqOperator()
 ## CONTAINS
 Checks if the ALL of the provided values are in the extracted values.
 ### Takes
-`DictData` - A `List<KVP<string,string>>`
-
-`Data` - A `List<string>`
+- `DictData` - A `List<KVP<string,string>>`
+- `Data` - A `List<string>`
 ### Returns
 These rules are processed in this order, once a rule has matched its first clause here, it won't attempt to match the numbered rules. Each rule is `true` if:
 1. `dictToCheck` is not empty, and all of the KVP in `DictData` have a Key and Value match in `dictToCheck`
 2. The Target is a `List<string>`, and all of the strings in `Data` are contained in `valsToCheck`
 3. The Target is a `string`,and all of the strings in `Data` are contained in the string
 4. The Target is an `Enum` with the Flags attribute and all of the Flags specified in `Data` are set in the Enum
+### Captures
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is multiple strings
+- `ListKvpCapture<string,string>` when the captured target is key value pairs
+- `EnumCapture` when the captured target is an enum
 
 ### Example
 ```csharp
@@ -208,16 +218,23 @@ public void VerifyContainsOperator()
 
 ## CONTAINS_ANY
 Checks if the ANY of the provided values are in the extracted values.
-### Takes
-`DictData` - A `List<KVP<string,string>>`
 
-`Data` - A `List<string>` 
+### Takes
+- `DictData` - A `List<KVP<string,string>>`
+- `Data` - A `List<string>` 
+
 ### Returns
 These rules are processed in this order, once a rule has matched its first clause here, it won't attempt to match the numbered rules. Each rule is `true` if:
 1. `dictToCheck` is not empty, and any of the KVP in `DictData` have a Key and Value match in `dictToCheck`
 2. The Target is a `List<string>`, and any of the strings in `Data` are contained in `valsToCheck`
 3. The Target is a `string`,and any of the strings in `Data` are contained in the string
 4. The Target is an `Enum` with the Flags attribute and any of the Flags specified in `Data` are set in the Enum
+
+### Captures
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is multiple strings
+- `ListKvpCapture<string,string>` when the captured target is key value pairs
+- `EnumCapture` when the captured target is an enum
 
 ### Example
 ```csharp
@@ -246,10 +263,16 @@ public void VerifyContainsAnyOperator()
 
 ## GT
 Checks if any of the provided ints are Greater Than the extracted values
+
 ### Takes
 `Data` - A List<string>s representing ints
+
 ### Returns
 `true` when any of the `Data` when parsed as ints is greater than any of the values in `valsToCheck` parsed as ints.
+
+### Captures
+`IntCapture` the captured int
+
 ### Example
 ```csharp
 public void VerifyGtOperator()
@@ -279,10 +302,16 @@ public void VerifyGtOperator()
 
 ## LT
 Checks if any of the provided ints are Less Than the extracted values
+
 ### Takes
 `Data` - A List<string> representing ints
+
 ### Returns
 `true` when any of the `Data` when parsed as ints is less than any of the values in `valsToCheck` parsed as ints.
+
+### Captures
+`IntCapture` the captured int
+
 ### Example
 ```csharp
 public void VerifyLtOperator()
@@ -311,10 +340,16 @@ public void VerifyLtOperator()
 
 ## WAS_MODIFIED
 Checks if the two object states provided differ
+
 ### Takes
 No Arguments
+
 ### Returns
 `true` if the two object states appear to be different.
+
+### Captures
+`KellermanSoftware.CompareNetObjects.ComparisonResult` the result of the comparison between the two states
+
 ### Example
 ```csharp
 public void VerifyWasModifiedOperator()
@@ -358,10 +393,17 @@ public void VerifyWasModifiedOperator()
 
 ## ENDS_WITH
 Checks if any of the strings extracted end with the provided data.
+
 ### Takes
 `Data` - A `List<string>` of potential endings
+
 ### Returns
 `true` if any of the strings in `valsToCheck` end with any of the strings in `Data`
+
+### Captures
+`StringCapture` when the captured target is a single string
+`ListCapture<string>` when the captured target is multiple strings
+
 ### Example
 ```csharp
 public void VerifyEndsWithOperator()
@@ -398,6 +440,10 @@ Checks if any of the strings extracted start with the provided data.
 `Data` - A `List<string>` of potential starts
 ### Returns
 `true` if any of the strings in `valsToCheck` start with any of the strings in `Data`
+### Captures
+`StringCapture` when the captured target is a single string
+`ListCapture<string>` when the captured target is multiple strings
+
 ### Example
 ```csharp
 public void VerifyStartsWithOperator()
@@ -431,8 +477,13 @@ public void VerifyStartsWithOperator()
 Checks if both object states are null
 ### Takes
 No Arguments
+
 ### Returns
 `true` if both object states are null
+
+### Captures
+`NullCapture`
+
 ### Example
 ```csharp
 public void VerifyIsNullOperator()
@@ -455,10 +506,17 @@ public void VerifyIsNullOperator()
 
 ## IS_TRUE
 Checks if the object state is a true bool
+
 ### Takes
 No Arguments
+
 ### Returns
 `true` if either object state is true
+
+### Captures
+`BoolCapture` the target bool
+
+### Example
 ```csharp
 public void VerifyIsTrueOperator()
 {
@@ -480,10 +538,16 @@ public void VerifyIsTrueOperator()
 
 ## IS_BEFORE
 Checks if the object state is a DateTime and is before any of the times specified in `Data`
+
 ### Takes
  `Data` - A List<string> of DateTime.Parse compatible DateTime strings
+
 ### Returns
 `true` if either object state is a date time and any of the provided DateTimes in `Data` are after it
+
+### Captures
+`DateTimeCapture` the targetted time
+
 ### Example
 ```csharp
 public void VerifyIsBeforeOperator()
@@ -516,10 +580,16 @@ public void VerifyIsBeforeOperator()
 
 ## IS_AFTER
 Checks if the object state is a DateTime and is after any of the times specified in `Data`
+
 ### Takes
  `Data` - A List<string> of DateTime.Parse compatible DateTime strings
+
 ### Returns
-`true` if either object state is a date time and any of the provided DateTimes in `Data` are before it
+- `true` if either object state is a date time and any of the provided DateTimes in `Data` are before it
+
+### Captures
+- `DateTimeCapture` the targetted time
+
 ### Example
 ```csharp
 public void VerifyIsAfterOperator()
@@ -556,7 +626,11 @@ Checks if the object state is a DateTime and is after DateTime.Now when executed
 ### Takes
 No Arguments
 ### Returns
-`true` if either object state is a date time and after DateTime.Now
+- `true` if either object state is a date time and after DateTime.Now
+### Captures
+- `DateTimeCapture` the targetted time
+
+### Example
 ```csharp
 public void VerifyIsExpiredOperation()
 {
@@ -583,9 +657,13 @@ public void VerifyIsExpiredOperation()
 ## CONTAINS_KEY
 If dictionary values were extracted if any key in that dictionary matches the provided `Data`
 ### Takes
- `Data` - A List<string> of dictionary keys to check
+-  `Data` - A List<string> of dictionary keys to check
 ### Returns
-`true` if any of the `Data` strings are present in `dictToCheck.Keys`
+- `true` if any of the `Data` strings are present in `dictToCheck.Keys`
+### Captures
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is multiple strings
+
 ### Example
 ```csharp
 public void VerifyContainsKeyOperator()
@@ -632,15 +710,16 @@ public void VerifyContainsKeyOperator()
 ## CUSTOM
 Indicates a custom operation
 ### Takes
-`Data` - A List<string>
-
-`DictData` - A List<KeyValuePair<string,string>>
-
-`CustomOperation` - A string identifying the custom operation
+- `Data` - A List<string>
+- `DictData` - A List<KeyValuePair<string,string>>
+- `CustomOperation` - A string identifying the custom operation
 ### Returns
 `true` if:
 1. A matching [custom operation delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) is found
 2. That delegate returns true.
+### Captures
+- Anything that inherits from `ClauseCapture`.
+
 ### Example
 ```csharp
 # First we have to set up our Operation's Delegate
