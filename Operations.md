@@ -488,7 +488,7 @@ No Arguments
 `true` if both object states are null
 
 ### Captures
-`TypedClauseCapture<object?>` where Result is null.
+`CaptureClause` where the object states represent the object states passed to the Clause for operating.
 
 ### Example
 ```csharp
