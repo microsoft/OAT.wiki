@@ -27,6 +27,7 @@ A `Clause` contains:
 * List<string>, `Data` as appropriate depending on the `Operation`.
 * Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
 * `Invert`, a boolean indicating if the result of the Clause should be inverted
+* `Capture`, a boolean indicating if the result of the Clause should be captured
 
 ## Expressions
 
