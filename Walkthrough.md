@@ -186,22 +186,21 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 ### Delegate Declaration
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause, 
-    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, 
-    object? state1, object? state2)
+public (bool Applies, bool Result, ClauseCapture? Capture) OverweightOperationDelegate(Clause clause, object? state1, object? state2)
 {
     if (clause.CustomOperation == "OVERWEIGHT")
     {
         if (state1 is Vehicle vehicle)
         {
-            if (vehicle.Weight > vehicle.Capacity)
+            var res = vehicle.Weight > vehicle.Capacity;
+            if ((res && !clause.Invert) || (clause.Invert && !res))
             {
-                return (true, true);
+                return (true, true, new IntCapture(clause, vehicle.Weight, state1, state2));
             }
-            return (true, false);
         }
+        return (true, false, null);
     }
-    return (false, false);
+    return (false, false, null);
 }
 ```
 
@@ -424,4 +423,35 @@ Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules ma
 Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight"));
 Assert.IsTrue(analyzer.Analyze(rules, noCdl).Any(x => x.Name == "No CDL"));
 Assert.IsTrue(analyzer.Analyze(rules, expiredLicense).Any(x => x.Name == "Expired License"));
+```
+
+### Capturing
+
+Suppose we are interested in what the weight is when the vehicle is overweight.
+
+We can enable capturing on our overweight rule
+```csharp
+new VehicleRule("Overweight")
+{
+    Cost = 50,
+    Severity = 9,
+    Expression = "Overweight",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(OPERATION.CUSTOM)
+        {
+            Label = "Overweight",
+            CustomOperation = "OVERWEIGHT",
+            Capture = true
+        }
+    }
+}
+```
+Then let's capture the weight.
+```csharp
+var res = analyzer.GetCaptures(rules, overweightTruck);
+var weight = ((IntCapture)res.First().Captures[0]).Result;
+
+Assert.IsTrue(weight == 30000);
 ```
