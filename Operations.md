@@ -60,7 +60,7 @@ Simple equals operation.
 `true` when any of the strings in `Data` are in `valsToCheck`
 ### Captures
 - `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is multiple strings
+- `ListCapture<string>` when the captured target is a list of strings
 
 ### Example
 https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L455-L484
@@ -118,7 +118,7 @@ Simple Not equals operation.
 `true` when none of the strings in `Data` are in `valsToCheck`
 ### Captures
 - `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is multiple strings
+- `ListCapture<string>` when the captured target is a list of strings
 
 ### Example
 From https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L532-L561
@@ -179,7 +179,7 @@ These rules are processed in this order, once a rule has matched its first claus
 4. The Target is an `Enum` with the Flags attribute and all of the Flags specified in `Data` are set in the Enum
 ### Captures
 - `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is multiple strings
+- `ListCapture<string>` when the captured target is a list of strings
 - `ListKvpCapture<string,string>` when the captured target is key value pairs
 - `EnumCapture` when the captured target is an enum
 
@@ -238,7 +238,7 @@ These rules are processed in this order, once a rule has matched its first claus
 
 ### Captures
 - `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is multiple strings
+- `ListCapture<string>` when the captured target is a list of strings
 - `ListKvpCapture<string,string>` when the captured target is key value pairs
 - `EnumCapture` when the captured target is an enum
 
@@ -407,8 +407,8 @@ Checks if any of the strings extracted end with the provided data.
 `true` if any of the strings in `valsToCheck` end with any of the strings in `Data`
 
 ### Captures
-`StringCapture` when the captured target is a single string
-`ListCapture<string>` when the captured target is multiple strings
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is a list of strings
 
 ### Example
 ```csharp
@@ -447,8 +447,8 @@ Checks if any of the strings extracted start with the provided data.
 ### Returns
 `true` if any of the strings in `valsToCheck` start with any of the strings in `Data`
 ### Captures
-`StringCapture` when the captured target is a single string
-`ListCapture<string>` when the captured target is multiple strings
+- `StringCapture` when the captured target is a single string
+- `ListCapture<string>` when the captured target is a list of strings
 
 ### Example
 ```csharp
@@ -629,10 +629,13 @@ public void VerifyIsAfterOperator()
 
 ## IS_EXPIRED
 Checks if the object state is a DateTime and is after DateTime.Now when executed
+
 ### Takes
 No Arguments
+
 ### Returns
 - `true` if either object state is a date time and after DateTime.Now
+
 ### Captures
 - `DateTimeCapture` the targetted time
 
@@ -662,13 +665,15 @@ public void VerifyIsExpiredOperation()
 
 ## CONTAINS_KEY
 If dictionary values were extracted if any key in that dictionary matches the provided `Data`
+
 ### Takes
 -  `Data` - A List<string> of dictionary keys to check
+
 ### Returns
 - `true` if any of the `Data` strings are present in `dictToCheck.Keys`
+
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is multiple strings
+- `ListCapture<string>` of the found keys
 
 ### Example
 ```csharp
