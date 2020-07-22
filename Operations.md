@@ -4,7 +4,7 @@ All Operations by default have access to some data:
 * `state1` The first object state provided.
 * `state2` The second object state provided.
 
-In addition some operations call 'ObjectToValues' which attempts to convert the object into string representations.
+In addition some operations call `ObjectToValues` which attempts to convert the targeted field of the object into string representations.
 * `valsToCheck` a `List<string>`
 * `dictToCheck` a `List<KeyValuePair<string,string>>`
 
