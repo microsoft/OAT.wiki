@@ -81,7 +81,7 @@ analyzer.CustomOperationDelegates.Add((clause, listValues, dictionaryValues, bef
     {
         if (clause.CustomOperation == "RETURN_TRUE")
         {
-            return true;
+            return !clause.Invert;
         }
     }
     return false;
