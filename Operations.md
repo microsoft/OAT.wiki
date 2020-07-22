@@ -19,7 +19,7 @@ Performs regular expression matching using the provided Data.
 ### Returns
 `true` when any of the Regexes in Data match any of the `valsToCheck` values extracted from the Field 
 ### Captures
-A `RegexCapture` containing the `Match` resulting from the regex call.
+A `TypedClauseCapture<Match>` containing the `Match` resulting from the regex call.
 
 ### Example
 From https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L871-L895
@@ -59,8 +59,8 @@ Simple equals operation.
 ### Returns
 `true` when any of the strings in `Data` are in `valsToCheck`
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
 
 ### Example
 https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L455-L484
@@ -117,8 +117,8 @@ Simple Not equals operation.
 ### Returns
 `true` when none of the strings in `Data` are in `valsToCheck`
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
 
 ### Example
 From https://github.com/microsoft/OAT/blob/4b35986ca31058694035a4f77694070da3091957/OAT.Tests/OperationsTests.cs#L532-L561
@@ -178,10 +178,10 @@ These rules are processed in this order, once a rule has matched its first claus
 3. The Target is a `string`,and all of the strings in `Data` are contained in the string
 4. The Target is an `Enum` with the Flags attribute and all of the Flags specified in `Data` are set in the Enum
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
-- `ListKvpCapture<string,string>` when the captured target is key value pairs
-- `EnumCapture` when the captured target is an enum
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
+- `TypedClauseCapture<List<KeyValuePair<string,string>>>` when the captured target is key value pairs
+- `TypedClauseCapture<Enum>` when the captured target is an enum
 
 ### Example
 ```csharp
@@ -237,10 +237,10 @@ These rules are processed in this order, once a rule has matched its first claus
 4. The Target is an `Enum` with the Flags attribute and any of the Flags specified in `Data` are set in the Enum
 
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
-- `ListKvpCapture<string,string>` when the captured target is key value pairs
-- `EnumCapture` when the captured target is an enum
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
+- `TypedClauseCapture<List<KeyValuePair<string,string>>>` when the captured target is key value pairs
+- `TypedClauseCapture<Enum>` when the captured target is an enum
 
 ### Example
 ```csharp
@@ -277,7 +277,7 @@ Checks if any of the provided ints are Greater Than the extracted values
 `true` when any of the `Data` when parsed as ints is greater than any of the values in `valsToCheck` parsed as ints.
 
 ### Captures
-`IntCapture` the captured int
+`TypedClauseCapture<int>` the captured int
 
 ### Example
 ```csharp
@@ -316,7 +316,7 @@ Checks if any of the provided ints are Less Than the extracted values
 `true` when any of the `Data` when parsed as ints is less than any of the values in `valsToCheck` parsed as ints.
 
 ### Captures
-`IntCapture` the captured int
+`TypedClauseCapture<int>` the captured int
 
 ### Example
 ```csharp
@@ -354,7 +354,7 @@ No Arguments
 `true` if the two object states appear to be different.
 
 ### Captures
-`ComparisonResultCapture` whose Result is a `KellermanSoftware.CompareNetObjects.ComparisonResult`, the result of the comparison between the two states.
+`TypedClauseCapture<ComparisonResult>` whose Result is a `KellermanSoftware.CompareNetObjects.ComparisonResult`, the result of the comparison between the two states.
 
 ### Example
 ```csharp
@@ -407,8 +407,8 @@ Checks if any of the strings extracted end with the provided data.
 `true` if any of the strings in `valsToCheck` end with any of the strings in `Data`
 
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
 
 ### Example
 ```csharp
@@ -447,8 +447,8 @@ Checks if any of the strings extracted start with the provided data.
 ### Returns
 `true` if any of the strings in `valsToCheck` start with any of the strings in `Data`
 ### Captures
-- `StringCapture` when the captured target is a single string
-- `ListCapture<string>` when the captured target is a list of strings
+- `TypedClauseCapture<string>` when the captured target is a single string
+- `TypedClauseCapture<List<string>>` when the captured target is a list of strings
 
 ### Example
 ```csharp
@@ -488,7 +488,7 @@ No Arguments
 `true` if both object states are null
 
 ### Captures
-`NullCapture`
+`TypedClauseCapture<object?>` where Result is null.
 
 ### Example
 ```csharp
@@ -520,7 +520,7 @@ No Arguments
 `true` if either object state is true
 
 ### Captures
-`BoolCapture` the target bool
+`TypedClauseCapture<bool>` the target bool
 
 ### Example
 ```csharp
@@ -552,7 +552,7 @@ Checks if the object state is a DateTime and is before any of the times specifie
 `true` if either object state is a date time and any of the provided DateTimes in `Data` are after it
 
 ### Captures
-`DateTimeCapture` the targetted time
+`TypedClauseCapture<DateTime>` the targeted time
 
 ### Example
 ```csharp
@@ -594,7 +594,7 @@ Checks if the object state is a DateTime and is after any of the times specified
 - `true` if either object state is a date time and any of the provided DateTimes in `Data` are before it
 
 ### Captures
-- `DateTimeCapture` the targetted time
+`TypedClauseCapture<DateTime>` the targeted time
 
 ### Example
 ```csharp
@@ -637,7 +637,7 @@ No Arguments
 - `true` if either object state is a date time and after DateTime.Now
 
 ### Captures
-- `DateTimeCapture` the targetted time
+`TypedClauseCapture<DateTime>` the targeted time
 
 ### Example
 ```csharp
@@ -673,7 +673,7 @@ If dictionary values were extracted if any key in that dictionary matches the pr
 - `true` if any of the `Data` strings are present in `dictToCheck.Keys`
 
 ### Captures
-- `ListCapture<string>` of the found keys
+- `TypedClauseCapture<List<string>>` of the found keys
 
 ### Example
 ```csharp
