@@ -248,18 +248,19 @@ To fix this we write a validation delegate and add it to the analyzer
 ```csharp
 public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
 {
-    if (c.CustomOperation == "OVERWEIGHT")
+    if (clause.CustomOperation == "OVERWEIGHT")
     {
-        if (r.Target != "Vehicle")
+        if (state1 is Vehicle vehicle)
         {
-            yield return new Violation("Overweight operation requires a Vehicle object", r, c);
+            var res = vehicle.Weight > vehicle.Capacity;
+            if ((res && !clause.Invert) || (clause.Invert && !res))
+            {
+                return (true, true, null);
+            }
         }
-
-        if (c.Data != null || c.DictData != null)
-        {
-            yield return new Violation("Overweight operation takes no data.", r, c);
-        }
+        return (true, false, null);
     }
+    return (false, false, null);
 }
 ```
 Now we add our custom delegate and we should be able to validate without issue.
