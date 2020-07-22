@@ -354,7 +354,7 @@ No Arguments
 `true` if the two object states appear to be different.
 
 ### Captures
-`KellermanSoftware.CompareNetObjects.ComparisonResult` the result of the comparison between the two states
+`ComparisonResultCapture` whose Result is a `KellermanSoftware.CompareNetObjects.ComparisonResult`, the result of the comparison between the two states.
 
 ### Example
 ```csharp
