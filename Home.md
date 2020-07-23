@@ -2,7 +2,7 @@ Object Anaylsis Toolkit (OAT) is a rules processing engine to apply provided rul
 
 * [Rules](https://github.com/microsoft/OAT/blob/main/OAT/Rule.cs) contain a Target, a Severity, a boolean Expression and a List of [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) which are applied to the targeted object.
 * [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) perform a specified [Operation](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) on a specified Field of a Target.  The Field can be any property or subproperty or field of the object specified with dot notation to separate levels. 
-* The Analyzer has 4 [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) extensibility points.
+* The Analyzer has 4 [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) extensibility points and the built-in operators can also be overridden with delegates.
 
 ## Basic Usage
 
