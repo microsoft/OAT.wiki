@@ -1,10 +1,10 @@
-Operations are defined in the [OPERATION](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) enum.
+Operations are defined in the [Operation](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) enum.
 
 All Operations by default have access to some data:
 * `state1` The first object state provided.
 * `state2` The second object state provided.
 
-In addition some operations call `ObjectToValues` which attempts to convert the targeted field of the object into string representations.
+In addition some operations call `ObjectToValues` which attempts to convert the targeted field of the object into string representations.  When those operations have done so they will reference the values extracted:
 * `valsToCheck` a `List<string>`
 * `dictToCheck` a `List<KeyValuePair<string,string>>`
 
@@ -12,7 +12,7 @@ In addition, many operations take argument data either in the form of:
 * A `List<string>` called `Data`
 * A `List<KeyValuePair<string,string>>` called `DictData`.
 
-## REGEX
+## Regex
 Performs regular expression matching using the provided Data.
 ### Takes
 `Data` - `List<strings>` of Regular Expressions to match
@@ -52,7 +52,7 @@ public void VerifyRegexOperator()
 }
 ```
 
-## EQ
+## Eq
 Simple equals operation.
 ### Takes
 `Data` - `List<string>` to check equality
@@ -110,7 +110,7 @@ public void VerifyEqOperator()
 }
 ```
 
-## NEQ
+## Neq
 Simple Not equals operation.
 ### Takes
 `Data` - `List<string>` to check equality
@@ -166,7 +166,7 @@ public void VerifyNeqOperator()
 }
 ```
 
-## CONTAINS
+## Contains
 Checks if the ALL of the provided values are in the extracted values.
 ### Takes
 - `DictData` - A `List<KVP<string,string>>`
@@ -222,7 +222,7 @@ public void VerifyContainsOperator()
 
 ```
 
-## CONTAINS_ANY
+## ContainsAny
 Checks if the ANY of the provided values are in the extracted values.
 
 ### Takes
@@ -267,7 +267,7 @@ public void VerifyContainsAnyOperator()
 }
 ```
 
-## GT
+## Gt
 Checks if any of the provided ints are Greater Than the extracted values
 
 ### Takes
@@ -306,7 +306,7 @@ public void VerifyGtOperator()
 ```
 
 
-## LT
+## Lt
 Checks if any of the provided ints are Less Than the extracted values
 
 ### Takes
@@ -344,7 +344,7 @@ public void VerifyLtOperator()
 }
 ```
 
-## WAS_MODIFIED
+## WasModified
 Checks if the two object states provided differ
 
 ### Takes
@@ -397,7 +397,7 @@ public void VerifyWasModifiedOperator()
 ```
 
 
-## ENDS_WITH
+## EndsWith
 Checks if any of the strings extracted end with the provided data.
 
 ### Takes
@@ -440,7 +440,7 @@ public void VerifyEndsWithOperator()
 ```
 
 
-## STARTS_WITH
+## StartsWith
 Checks if any of the strings extracted start with the provided data.
 ### Takes
 `Data` - A `List<string>` of potential starts
@@ -479,7 +479,7 @@ public void VerifyStartsWithOperator()
 }
 ```
 
-## IS_NULL
+## IsNull
 Checks if both object states are null
 ### Takes
 No Arguments
@@ -510,7 +510,7 @@ public void VerifyIsNullOperator()
 }
 ```
 
-## IS_TRUE
+## IsTrue
 Checks if the object state is a true bool
 
 ### Takes
@@ -542,7 +542,7 @@ public void VerifyIsTrueOperator()
 }
 ```
 
-## IS_BEFORE
+## IsBefore
 Checks if the object state is a DateTime and is before any of the times specified in `Data`
 
 ### Takes
@@ -584,7 +584,7 @@ public void VerifyIsBeforeOperator()
 }
 ```
 
-## IS_AFTER
+## IsAfter
 Checks if the object state is a DateTime and is after any of the times specified in `Data`
 
 ### Takes
@@ -627,7 +627,7 @@ public void VerifyIsAfterOperator()
 ```
 
 
-## IS_EXPIRED
+## IsExpired
 Checks if the object state is a DateTime and is after DateTime.Now when executed
 
 ### Takes
@@ -663,7 +663,7 @@ public void VerifyIsExpiredOperation()
 }
 ```
 
-## CONTAINS_KEY
+## ContainsKey
 If dictionary values were extracted if any key in that dictionary matches the provided `Data`
 
 ### Takes
@@ -718,7 +718,7 @@ public void VerifyContainsKeyOperator()
 }
 ```
 
-## CUSTOM
+## Custom
 Indicates a custom operation
 ### Takes
 - `Data` - A List<string>
@@ -729,7 +729,7 @@ Indicates a custom operation
 1. A matching [custom operation delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) is found
 2. That delegate returns true.
 ### Captures
-- Anything that inherits from `ClauseCapture`.
+- May return a capture as anything that inherits from `ClauseCapture`.
 
 ### Example
 ```csharp
