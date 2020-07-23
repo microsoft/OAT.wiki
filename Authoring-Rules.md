@@ -125,7 +125,7 @@ new VehicleRule("Heavy or long")
 ```
 
 ## Expression with Implicit Labels
-This is an example of using implicit labels for clauses.  In addition to labeling a clause you can use the index of the clause you want to reference.
+In addition to labeling a clause you can use the index of the clause you want to reference.
 
 ```csharp
 var implicitClauseLabels = new Rule(RuleName)
