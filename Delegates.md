@@ -118,13 +118,15 @@ analyzer.CustomOperationValidationDelegates.Add(parseFooOperations);
 You can also override the built-in operations. The built-in operation delegates look like this:
 
 ```csharp
-public delegate (bool Result, ClauseCapture? Capture) BuiltinOperationDelegate(Clause clause, object? state1, object? state2);
+public delegate (bool Result, ClauseCapture? Capture) 
+    BuiltinOperationDelegate(Clause clause, object? state1, object? state2);
 ```
 
 For example, this is the default `LessThan` operation.
 
 ```csharp
-internal (bool Result, ClauseCapture? Capture) LessThanOperation(Clause clause, object? state1, object? state2)
+internal (bool Result, ClauseCapture? Capture) 
+    LessThanOperation(Clause clause, object? state1, object? state2)
 {
     (var stateOneList, var stateOneDict) = ObjectToValues(state1);
     (var stateTwoList, var stateTwoDict) = ObjectToValues(state2);
@@ -135,7 +137,8 @@ internal (bool Result, ClauseCapture? Capture) LessThanOperation(Clause clause, 
                 && int.TryParse(clause.Data?[0], out int dataValue)
                 && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
         {
-            return (true, !clause.Capture ? null : new TypedClauseCapture<int>(clause, valToCheck, state1, null));
+            return (true, !clause.Capture ? null : 
+                new TypedClauseCapture<int>(clause, valToCheck, state1, null));
         }
     }
     foreach (var val in stateTwoList)
@@ -144,7 +147,8 @@ internal (bool Result, ClauseCapture? Capture) LessThanOperation(Clause clause, 
             && int.TryParse(clause.Data?[0], out int dataValue)
             && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
         {
-            return (true, !clause.Capture ? null : new TypedClauseCapture<int>(clause, valToCheck, state1, null));
+            return (true, !clause.Capture ? null : 
+                new TypedClauseCapture<int>(clause, valToCheck, state1, null));
         }
     }
     return (false, null);
