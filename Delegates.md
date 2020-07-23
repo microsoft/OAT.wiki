@@ -148,7 +148,7 @@ internal (bool Result, ClauseCapture? Capture)
             && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
         {
             return (true, !clause.Capture ? null : 
-                new TypedClauseCapture<int>(clause, valToCheck, state1, null));
+                new TypedClauseCapture<int>(clause, valToCheck, null, state2));
         }
     }
     return (false, null);
