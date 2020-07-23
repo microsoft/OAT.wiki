@@ -7,7 +7,7 @@ A `Rule` contains
 * `Severity` int
 * `Description` string (optional)
 * `Clauses` List<[Clause](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs)> (optional) 
-* `Expression` string (optional)
+* `Expression` string (optional) the boolean expression to calculate over the clauses
 * `Target` string - Name of the object to apply to (optional)
 
 ## Rule matching
@@ -23,7 +23,7 @@ A `Rule` matches an Object when:
 A `Clause` contains:
 * An `Operation` to be applied.  The result of the Clause is the result of the Operation and its data. See [Operations](https://github.com/microsoft/OAT/wiki/Operations).
 * A `Field` that the Clause applies to.  This can be any property or field, or any sub-property or sub-field.  If null the object itself is used.
-* A `Label` (required if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
+* A `Label` (recommended if using an `Expression` in the associated `Rule`). The Label may contain characters other than whitespace and parentheses.
 * List<string>, `Data` as appropriate depending on the `Operation`.
 * Dictionary<string,string>, `DictData` as appropriate depending on the `Operation`.
 * `Invert`, a boolean indicating if the result of the Clause should be inverted
@@ -38,6 +38,8 @@ These are some examples of Valid Expressions:
 FOO
 FOO AND BAR
 FOO OR BAR NAND NOT BAZ OR (BAT123 XOR $B@A%N)
+0 AND 1
+0 AND FOO NOR 2
 ```
 
 These are some examples of Invalid Expressions
@@ -120,4 +122,49 @@ new VehicleRule("Heavy or long")
         }
     }
 },
+```
+
+## Expression with Implicit Labels
+This is an example of using implicit labels for clauses.  In addition to labeling a clause you can use the index of the clause you want to reference.
+
+```csharp
+var implicitClauseLabels = new Rule(RuleName)
+{
+    Target = "TestObject",
+    Expression = "0 OR 1",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Equals, "StringField")
+        {
+            Data = new List<string>()
+            {
+                "MagicWord"
+            }
+        },
+        new Clause(Operation.IsTrue, "BoolField")
+    }
+};
+```
+
+You can also mix implicit and explicit labels
+```csharp
+var mixedClauseLabels = new Rule(RuleName)
+{
+    Target = "TestObject",
+    Expression = "0 OR Label",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Equals, "StringField")
+        {
+            Data = new List<string>()
+            {
+                "MagicWord"
+            }
+        },
+        new Clause(Operation.IsTrue, "BoolField")
+        {
+            Label = "Label"
+        }
+    }
+};
 ```
