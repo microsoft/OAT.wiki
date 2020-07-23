@@ -1,5 +1,4 @@
-The OAT Analyzer has 4 Delegate extensibility points.  These allow you to extend the functionality of the Analyzer to your own custom operations and arbitrary complex objects.
-
+The OAT Analyzer has 4 Custom Delegate extensibility points and each built in operator also has a delegate that can be overridden.  These allow you to extend the functionality of the Analyzer to your own custom operations and arbitrary complex objects.
 
 ## Property Parsing
 The property parsing delegate provides a way to parse object types that Logical Analyzer doesn't support natively.  For example, parsing Dictionaries and Lists that are not string based.
@@ -112,4 +111,49 @@ analyzer.CustomOperationValidationDelegates.Add(parseFooOperations);
             break;
     }
 };
+```
+
+## Overriding Built-In Operations
+
+You can also override the built-in operations. The built-in operation delegates look like this:
+
+```csharp
+public delegate (bool Result, ClauseCapture? Capture) BuiltinOperationDelegate(Clause clause, object? state1, object? state2);
+```
+
+For example, this is the default `LessThan` operation.
+
+```csharp
+internal (bool Result, ClauseCapture? Capture) LessThanOperation(Clause clause, object? state1, object? state2)
+{
+    (var stateOneList, var stateOneDict) = ObjectToValues(state1);
+    (var stateTwoList, var stateTwoDict) = ObjectToValues(state2);
+
+    foreach (var val in stateOneList)
+    {
+        if (int.TryParse(val, out int valToCheck)
+                && int.TryParse(clause.Data?[0], out int dataValue)
+                && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
+        {
+            return (true, !clause.Capture ? null : new TypedClauseCapture<int>(clause, valToCheck, state1, null));
+        }
+    }
+    foreach (var val in stateTwoList)
+    {
+        if (int.TryParse(val, out int valToCheck)
+            && int.TryParse(clause.Data?[0], out int dataValue)
+            && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
+        {
+            return (true, !clause.Capture ? null : new TypedClauseCapture<int>(clause, valToCheck, state1, null));
+        }
+    }
+    return (false, null);
+}
+```
+
+To override the built-in Operator you want to modify just set the appropriate delegate
+
+```csharp
+var analyzer = new Analyzer();
+analyzer.LessThanOperationDelegate = YourCustomFunction;
 ```
