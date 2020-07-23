@@ -15,6 +15,17 @@ var analyzer = new Analyzer();
 var rulesWhichApply = analyzer.Analyze(rules,target);
 ```
 
+## Capturing
+
+OAT also supports capturing the results of clauses.
+
+```csharp
+object target;
+IEnumerable<Rule> rules;
+var analyzer = new Analyzer();
+var res = analyzer.GetCaptures(rules, target);
+```
+
 ## Detailed Usage
 
 Check the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) for a detailed example of usage.
