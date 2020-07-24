@@ -735,7 +735,7 @@ Indicates a custom operation
 ```csharp
 # First we have to set up our Operation's Delegate
 public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause, 
-    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2)
+    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
 {
     if (clause.CustomOperation == "OVERWEIGHT")
     {
