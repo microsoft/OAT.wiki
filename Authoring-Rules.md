@@ -100,13 +100,13 @@ new VehicleRule("Heavy or long")
 {
     Cost = 10,
     Severity = 3,
-    Expression = "Weight OR Axles",
+    Expression = "Overweight OR Gt2Axles",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
         new Clause("Weight", OPERATION.GT)
         {
-            Label = "Weight",
+            Label = "Overweight",
             Data = new List<string>()
             {
                 "4000"
@@ -114,7 +114,7 @@ new VehicleRule("Heavy or long")
         },
         new Clause("Axles", OPERATION.GT)
         {
-            Label = "Axles",
+            Label = "Gt2Axles",
             Data = new List<string>()
             {
                 "2"
