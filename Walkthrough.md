@@ -451,6 +451,8 @@ new VehicleRule("Overweight")
 Then let's capture the weight.
 ```csharp
 var res = analyzer.GetCaptures(rules, overweightTruck);
+// We get the First Rule capture and the First Clause Capture
+// Since this is an operation on an int we know we should get back a TypedClauseCapture<int>
 var weight = ((TypedClauseCapture<int>)res.First().Captures[0]).Result;
 
 Assert.IsTrue(weight == 30000);
