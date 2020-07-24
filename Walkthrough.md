@@ -195,7 +195,7 @@ public (bool Applies, bool Result, ClauseCapture? Capture) OverweightOperationDe
             var res = vehicle.Weight > vehicle.Capacity;
             if ((res && !clause.Invert) || (clause.Invert && !res))
             {
-                return (true, true, new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2));
+                return (true, true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
             }
         }
         return (true, false, null);
