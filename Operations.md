@@ -102,8 +102,6 @@ public void VerifyEqOperator()
     var trueObjectResults = analyzer.Analyze(ruleList, assertTrueObject);
     var falseObjectResults = analyzer.Analyze(ruleList, assertFalseObject);
 
-    Assert.IsTrue(trueObjectResults.Any(x => x.Name == "Bool Equals Rule"));
-    Assert.IsTrue(trueObjectResults.Any(x => x.Name == "Int Equals Rule"));
     Assert.IsTrue(trueObjectResults.Any(x => x.Name == "String Equals Rule"));
 
     Assert.IsFalse(falseObjectResults.Any(x => x.Name == "String Equals Rule"));
