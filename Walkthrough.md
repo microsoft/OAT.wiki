@@ -186,22 +186,50 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 ### Delegate Declaration
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public (bool Applies, bool Result, ClauseCapture? Capture) OverweightOperationDelegate(Clause clause, object? state1, object? state2)
+public OperationResult OverweightOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
 {
-    if (clause.CustomOperation == "OVERWEIGHT")
+    if (state1 is Vehicle vehicle)
     {
-        if (state1 is Vehicle vehicle)
+        var res = vehicle.Weight > vehicle.Capacity;
+        if ((res && !clause.Invert) || (clause.Invert && !res))
         {
-            var res = vehicle.Weight > vehicle.Capacity;
-            if ((res && !clause.Invert) || (clause.Invert && !res))
-            {
-                return (true, true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
-            }
+            // The rule applies and is true and the capture is available if capture is enabled
+            return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
         }
-        return (true, false, null);
     }
-    return (false, false, null);
+    return new OperationResult(false, null);
 }
+```
+
+### Validation Delegate Definition
+Next we define a validation delegate to ensure our rules are valid
+
+```csharp
+public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
+{
+    var violations = new List<Violation>();
+    if (r.Target != "Vehicle")
+    {
+        violations.Add(new Violation("Overweight operation requires a Vehicle object", r, c));
+    }
+
+    if (c.Data != null || c.DictData != null)
+    {
+        violations.Add(new Violation("Overweight operation takes no data.", r, c));
+    }
+    return violations;
+}
+```
+Now we can instantiate our operation
+```csharp
+var analyzer = new Analyzer();
+OatOperation OverweightOperation = new OatOperation(Operation.Custom, analyzer)
+{
+    CustomOperation = "OVERWEIGHT",
+    OperationDelegate = OverweightOperationDelegate,
+    ValidationDelegate = OverweightOperationValidationDelegate
+};
+analyzer.SetOperation(OverWeightOperation);
 ```
 
 ### Rule
@@ -231,41 +259,8 @@ new VehicleRule("Overweight")
     }
 }
 ```
-
-### Validating Your Custom Operation Rule
-Before processing we should validate our rules to make sure they don't have any issues.
-
-If we haven't declared a validation delegate that declares it has validated the clause the rules will fail to validate.
+Now we test that we can validate our rules
 ```csharp
-var analyzer = new Analyzer();
-
-var issues = analyzer.EnumerateRuleIssues(rules); // 1 issue
-Assert.IsTrue(issues.Any());
-```
-To fix this we write a validation delegate and add it to the analyzer
-
-```csharp
-public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
-{
-    if (clause.CustomOperation == "OVERWEIGHT")
-    {
-        if (state1 is Vehicle vehicle)
-        {
-            var res = vehicle.Weight > vehicle.Capacity;
-            if ((res && !clause.Invert) || (clause.Invert && !res))
-            {
-                return (true, true, null);
-            }
-        }
-        return (true, false, null);
-    }
-    return (false, false, null);
-}
-```
-Now we add our custom delegate and we should be able to validate without issue.
-```csharp
-analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
-
 var issues = analyzer.EnumerateRuleIssues(rules);
 Assert.IsFalse(issues.Any());
 ```
