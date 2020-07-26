@@ -95,7 +95,7 @@ Along with your operation delegate you should also add a validation delegate for
 public delegate IEnumerable<Violation> Violations ValidationDelegate(Rule rule, Clause clause);
 ```
 
-The [tests](https://github.com/microsoft/OAT/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/OAT.Tests/ExpressionsTests.cs#L903) contain this example of adding a validation delegate.
+The [tests](https://github.com/microsoft/OAT/blob/main/OAT.Tests/ExpressionsTests.cs) contain this example of adding a validation delegate.
 ```csharp
 private IEnumerable<Violation> ReturnTrueValidationDelegate(Rule rule, Clause clause)
 {
