@@ -63,102 +63,69 @@ public static (bool Processed,
 ### Custom Operation
 The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.  Custom operations are also provided with the set of captures of previously evaluated clauses in the same rule.
 
+To create a custom Operation create a new `OatOperation` object and set the `OperationDelegate`.
+
 ```csharp
-public delegate (bool Applies, bool Result) OperationDelegate
+public delegate OperationResult OperationDelegate
     (Clause clause, object? before, object? after, IEnumerable<ClauseCapture>? captures);
 
+```
+For example
+```csharp
+OperationResult ReturnsTrueOperationDelegate(clause, before, after, captures) =>
+{
+    return new OperationResult(true, null);
+}
 ```
 
 In the [tests](https://github.com/microsoft/OAT/blob/dc3ecb3928e73eee10f354d9a22425e1c0eee7f4/OAT.Tests/ExpressionsTests.cs#L611) we test extending with a custom Operation 
 ```csharp
 var analyzer = new Analyzer();
-
-analyzer.CustomOperationDelegates.Add((clause, before, after, captures) =>
+analyzer.SetOperation(new OatOperation(Operation.Custom, analyzer)
 {
-    if (clause.Operation == OPERATION.CUSTOM)
-    {
-        if (clause.CustomOperation == "RETURN_TRUE")
-        {
-            return !clause.Invert;
-        }
-    }
-    return false;
+    CustomOperation = "RETURN_TRUE",
+    OperationDelegate = ReturnsTrueOperationDelegate
 });
 ```
 
 ### Rule Validation
-If you want to perform extra validation on your rules (for example after adding a custom operation) you can also extend the rule verification process with your own delegate.
+Along with your operation delegate you should also add a validation delegate for your custom operation.
 
 ```csharp
-public delegate (bool Applies, IEnumerable<Violation> Violations) ValidationDelegate(Rule r, Clause c);
+public delegate IEnumerable<Violation> Violations ValidationDelegate(Rule rule, Clause clause);
 ```
 
 The [tests](https://github.com/microsoft/OAT/blob/df5407784ff2c39bc79bb0d1dc03b760c97598a1/OAT.Tests/ExpressionsTests.cs#L903) contain this example of adding a validation delegate.
 ```csharp
-analyzer.CustomOperationValidationDelegates.Add(parseFooOperations);
-
-(bool Applies, IEnumerable<Violation> Violations) parseFooOperations(Rule r, Clause c)
+private IEnumerable<Violation> ReturnTrueValidationDelegate(Rule rule, Clause clause)
 {
-    switch (c.CustomOperation)
+    if ((clause.Data?.Count > 0))
     {
-        case "FOO":
-            if (!c.Data.Any())
-            {
-                return (true, new Violation[] {new Violation("FOO Operation expects data", r, c)});
-            }
-            break;
-        default:
-            return (false, Array.Empty<Violation>());
-            break;
+        yield return new Violation("RETURNS_TRUE doesn't take data", rule, clause);
     }
-};
+    if (clause.DictData?.Count > 0)
+    {
+        yield return new Violation("RETURNS_TRUE doesn't take data", rule, clause);
+    }
+}
+```
+
+var analyzer = new Analyzer();
+analyzer.SetOperation(new OatOperation(Operation.Custom, analyzer)
+{
+    CustomOperation = "RETURN_TRUE",
+    OperationDelegate = ReturnsTrueOperationDelegate,
+    ValidationDelegate = ReturnsTrueValidationDelegate
+});
 ```
 
 ## Overriding Built-In Operations
 
-You can also override the built-in operations. The built-in operation delegates look like this:
+You can also override the built-in operations. 
 
-```csharp
-public delegate (bool Result, ClauseCapture? Capture) 
-    BuiltinOperationDelegate(Clause clause, object? state1, object? state2);
-```
-
-For example, this is the default `LessThan` operation.
-
-```csharp
-internal (bool Result, ClauseCapture? Capture) 
-    LessThanOperation(Clause clause, object? state1, object? state2)
-{
-    (var stateOneList, var stateOneDict) = ObjectToValues(state1);
-    (var stateTwoList, var stateTwoDict) = ObjectToValues(state2);
-
-    foreach (var val in stateOneList)
-    {
-        if (int.TryParse(val, out int valToCheck)
-                && int.TryParse(clause.Data?[0], out int dataValue)
-                && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
-        {
-            return (true, !clause.Capture ? null : 
-                new TypedClauseCapture<int>(clause, valToCheck, state1, null));
-        }
-    }
-    foreach (var val in stateTwoList)
-    {
-        if (int.TryParse(val, out int valToCheck)
-            && int.TryParse(clause.Data?[0], out int dataValue)
-            && ((valToCheck < dataValue) || (clause.Invert && valToCheck >= dataValue)))
-        {
-            return (true, !clause.Capture ? null : 
-                new TypedClauseCapture<int>(clause, valToCheck, null, state2));
-        }
-    }
-    return (false, null);
-}
-```
-
-To override the built-in Operator you want to modify just set the appropriate delegate
+To override the built-in Operator you want to modify just set the Operation appropriately and call SetOperation as normal.
 
 ```csharp
 var analyzer = new Analyzer();
-analyzer.LessThanOperationDelegate = YourCustomFunction;
+analyzer.SetOperation(YourCustomOperation);
 ```
