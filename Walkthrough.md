@@ -12,12 +12,22 @@ class Vehicle
     public int Weight;
     public int Axles { get; set; }
     public int Occupants { get; set; }
+    public int Capacity { get; set; }
+    public Driver? Driver { get; set; }
+    public VehicleType VehicleType { get; internal set; }
+}
+
+enum VehicleType
+{
+    Motorcycle,
+    Car,
+    Truck
 }
 ```
 
 ### Our Rules
 
-Lets start with a basic rule. Vehicles over 1000 weight need to pay a toll.
+Lets start with a basic rule. Cars need to pay a toll.
 
 ```csharp
 new VehicleRule("Normal Car"){
@@ -26,11 +36,11 @@ new VehicleRule("Normal Car"){
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
             Data = new List<string>()
             {
-                "1000"
+                "Car"
             }
         }
     }
@@ -45,11 +55,11 @@ new VehicleRule("Motorcycle"){
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.LT)
+        new Clause(Operation.Equals, "VehicleType")
         {
             Data = new List<string>()
             {
-                "1001"
+                "Motorcycle"
             }
         }
     }
@@ -58,23 +68,45 @@ new VehicleRule("Motorcycle"){
 
 Trucks cause a lot of wear on roads, so we could add a higher toll based on axles
 ```csharp
-new VehicleRule("Overweight or long")
+new VehicleRule("Regular Truck")
 {
     Cost = 10,
-    Severity = 3,
-    Expression = "Weight OR Axles",
+    Severity = 5,
+    Expression = "IsTruck",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
-            Label = "Weight",
+            Label = "IsTruck",
             Data = new List<string>()
             {
-                "4000"
+                "Truck"
+            }
+        }
+    }
+}
+```
+
+Cars towing things also generally pay a higher toll
+```csharp
+new VehicleRule("Car with Trailer")
+{
+    Cost = 10,
+    Severity = 3,
+    Expression = "IsCar AND Axles",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Equals, "VehicleType")
+        {
+            Label = "IsCar",
+            Data = new List<string>()
+            {
+                "Car"
             }
         },
-        new Clause("Axles", OPERATION.GT)
+        new Clause(Operation.GreaterThan, "Axles")
         {
             Label = "Axles",
             Data = new List<string>()
@@ -83,7 +115,7 @@ new VehicleRule("Overweight or long")
             }
         }
     }
-}
+},
 ```
 
 And finally we want to encourage carpooling so we add a lower toll for carpools.
@@ -92,26 +124,18 @@ new VehicleRule("Carpool Car"){
     Cost = 2,
     Severity = 2,
     Target = "Vehicle",
-    Expression = "WeightGT1000 AND WeightLT4000 AND OccupantsGT2",
+    Expression = "IsCar AND OccupantsGT2",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
-            Label = "WeightGT1000",
+            Label = "IsCar",
             Data = new List<string>()
             {
-                "1000"
+                "Car"
             }
         },
-        new Clause("Weight", OPERATION.LT)
-        {
-            Label = "WeightLT4000",
-            Data = new List<string>()
-            {
-                "4000"
-            }
-        },
-        new Clause("Occupants", OPERATION.GT)
+        new Clause(Operation.GreaterThan, "Occupants")
         {
             Label = "OccupantsGT2",
             Data = new List<string>()
@@ -143,28 +167,28 @@ Let's create a couple vehicles and see how much toll they would pay
 ```csharp
 var truck = new Vehicle()
 {
-    Weight = 20000,
+    VehicleType = VehicleType.Truck,
     Axles = 5,
     Occupants = 1
 };
 
 var car = new Vehicle()
 {
-    Weight = 3000,
+    VehicleType = VehicleType.Car,
     Axles = 2,
     Occupants = 1
 };
 
 var carpool = new Vehicle()
 {
-    Weight = 3000,
+    VehicleType = VehicleType.Car,
     Axles = 2,
     Occupants = 3
 };
 
 var motorcycle = new Vehicle()
 {
-    Weight = 1000,
+    VehicleType = VehicleType.Motorcycle,
     Axles = 2,
     Occupants = 1
 };
@@ -235,25 +259,25 @@ analyzer.SetOperation(OverWeightOperation);
 ### Rule
 And the rule for overweight vehicles looks like this:
 ```csharp
-new VehicleRule("Overweight")
+new VehicleRule("Overweight Truck")
 {
     Cost = 50,
     Severity = 9,
-    Expression = "Overweight AND gt2Axles",
+    Expression = "Overweight AND IsTruck",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause(OPERATION.CUSTOM)
+        new Clause(Operation.Custom)
         {
             Label = "Overweight",
             CustomOperation = "OVERWEIGHT"
         },
-        new Clause("Axles", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
-            Label = "gt2Axles",
+            Label = "IsTruck",
             Data = new List<string>()
             {
-                "2"
+                "Truck"
             }
         }
     }
@@ -288,8 +312,18 @@ Let's say we want to leverage our toll processor and create some logic for a wei
 class Vehicle
 {
     public int Weight;
+    public int Axles { get; set; }
+    public int Occupants { get; set; }
     public int Capacity { get; set; }
     public Driver? Driver { get; set; }
+    public VehicleType VehicleType { get; internal set; }
+}
+
+enum VehicleType
+{
+    Motorcycle,
+    Car,
+    Truck
 }
 
 class Driver
@@ -356,12 +390,14 @@ var truck = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() { 
-        License = new DriverLicense() 
-        { 
-            Endorsements = Endorsements.CDL | Endorsements.Auto, 
-            Expiration = DateTime.Now.AddYears(1) 
-        } 
+    VehicleType = VehicleType.Truck,
+    Driver = new Driver()
+    {
+        License = new DriverLicense()
+        {
+            Endorsements = Endorsements.CDL | Endorsements.Auto,
+            Expiration = DateTime.Now.AddYears(1)
+        }
     }
 };
 
@@ -369,13 +405,14 @@ var overweightTruck = new Vehicle()
 {
     Weight = 30000,
     Capacity = 20000,
-    Driver = new Driver() 
-    { 
-        License = new DriverLicense() 
-        { 
-            Endorsements = Endorsements.CDL | Endorsements.Auto, 
-            Expiration = DateTime.Now.AddYears(1) 
-        } 
+    VehicleType = VehicleType.Truck,
+    Driver = new Driver()
+    {
+        License = new DriverLicense()
+        {
+            Endorsements = Endorsements.CDL | Endorsements.Auto,
+            Expiration = DateTime.Now.AddYears(1)
+        }
     }
 };
 
@@ -383,13 +420,14 @@ var expiredLicense = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() 
-    { 
-        License = new DriverLicense() 
-        { 
-            Endorsements = Endorsements.CDL | Endorsements.Auto, 
-            Expiration = DateTime.Now.AddYears(-1) 
-        } 
+    VehicleType = VehicleType.Truck,
+    Driver = new Driver()
+    {
+        License = new DriverLicense()
+        {
+            Endorsements = Endorsements.CDL | Endorsements.Auto,
+            Expiration = DateTime.Now.AddYears(-1)
+        }
     }
 };
 
@@ -397,13 +435,14 @@ var noCdl = new Vehicle()
 {
     Weight = 20000,
     Capacity = 20000,
-    Driver = new Driver() 
-    { 
-        License = new DriverLicense() 
-        { 
-            Endorsements = Endorsements.Auto, 
-            Expiration = DateTime.Now.AddYears(1) 
-        } 
+    VehicleType = VehicleType.Truck,
+    Driver = new Driver()
+    {
+        License = new DriverLicense()
+        {
+            Endorsements = Endorsements.Auto,
+            Expiration = DateTime.Now.AddYears(1)
+        }
     }
 };
 
