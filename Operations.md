@@ -12,10 +12,17 @@ In addition, many operations take argument data either in the form of:
 * A `List<string>` called `Data`
 * A `List<KeyValuePair<string,string>>` called `DictData`.
 
+Finally, the Regex Operation and Custom operations may take arguments
+* A `List<string>` called `Arguments`
+
 ## Regex
 Performs regular expression matching using the provided Data.
 ### Takes
-`Data` - `List<strings>` of Regular Expressions to match
+* `Data` - `List<string>` of Regular Expressions to match
+* `Arguments` - `List<string>` of regex options.
+### Arguments
+* `i` sets `RegexOptions.IgnoreCase`
+* `m` sets `RegexOptions.MultiLine`
 ### Returns
 `true` when any of the Regexes in Data match any of the `valsToCheck` values extracted from the Field 
 ### Captures
