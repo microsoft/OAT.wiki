@@ -729,10 +729,16 @@ Indicates a custom operation
 - `Data` - A List<string>
 - `DictData` - A List<KeyValuePair<string,string>>
 - `CustomOperation` - A string identifying the custom operation
+- `Lambda` - A string containing a lambda to execute
+- `Imports` - a List<string> containing the imports to use for the lambda
+- `References` -a List<string> of assembly references to use for the lambda
 ### Returns
-`true` if:
+`true` if either:
 1. A matching [custom operation delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) is found
-2. That delegate returns true.
+a. That delegate returns true.
+2. A `Lambda` is defined
+b. That lambda returns true.
+
 ### Captures
 - May return a capture as anything that inherits from `ClauseCapture`.
 
@@ -802,6 +808,49 @@ var rules = new Rule[] {
 var analyzer = new Analyzer();
 analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
 analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
+
+var issues = analyzer.EnumerateRuleIssues(rules).ToList();
+
+Assert.IsFalse(issues.Any());
+
+Assert.IsTrue(analyzer.Analyze(rules,overweightTruck).Any());
+```
+
+### Lambda Example
+```csharp
+var overweightTruck = new Vehicle()
+{
+    Weight = 30000,
+    Capacity = 20000,
+};
+
+var rules = new Rule[] {
+    new Rule("Overweight")
+    {
+        Target = "Vehicle",
+        Clauses = new List<Clause>()
+        {
+            new Clause(OPERATION.CUSTOM)
+            {
+                Imports = new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
+                References = new List<string>(){ "OAT.Tests" },
+                Lambda =@"          
+if (state1 is Vehicle vehicle)
+{
+    var res = vehicle.Weight > vehicle.Capacity;
+    if ((res && !clause.Invert) || (clause.Invert && !res))
+    {
+        // The rule applies and is true and the capture is available if capture is enabled
+        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+    }
+}
+return new OperationResult(false, null);",
+            }
+        }
+    },
+};
+
+var analyzer = new Analyzer();
 
 var issues = analyzer.EnumerateRuleIssues(rules).ToList();
 
