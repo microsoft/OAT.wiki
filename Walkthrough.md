@@ -306,7 +306,7 @@ Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 
 ## Weigh Station
 
-Let's say we want to leverage our toll processor and create some logic for a weigh station. The data available about each vehicle at a weight station is larger so we need more complex objects to represent it.
+Let's say we want to leverage our toll processor and create some logic for a weigh station. The data available about each vehicle at a weigh station is larger so we need more complex objects to represent it.
 
 ```csharp
 class Vehicle
@@ -380,6 +380,45 @@ new VehicleRule("Expired License"){
     Clauses = new List<Clause>()
     {
         new Clause("Driver.License.Expiration", OPERATION.IS_EXPIRED);
+    }
+}
+```
+
+### Using a Lambda
+Instead of instantiating an OatOperation you can also provide a string lambda to evaluate.
+```csharp
+new VehicleRule("Overweight Truck")
+{
+    Cost = 50,
+    Severity = 9,
+    Expression = "Overweight AND IsTruck",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            Label = "Overweight",
+            Imports = new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
+            References = new List<string>(){ "OAT.Tests" },
+            Lambda =@"          
+if (state1 is Vehicle vehicle)
+{
+    var res = vehicle.Weight > vehicle.Capacity;
+    if ((res && !clause.Invert) || (clause.Invert && !res))
+    {
+        // The rule applies and is true and the capture is available if capture is enabled
+        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+    }
+}
+return new OperationResult(false, null);"},
+        new Clause(Operation.Equals, "VehicleType")
+        {
+            Label = "IsTruck",
+            Data = new List<string>()
+            {
+                "Truck"
+            }
+        }
     }
 }
 ```
