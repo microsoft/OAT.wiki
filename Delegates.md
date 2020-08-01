@@ -108,7 +108,6 @@ private IEnumerable<Violation> ReturnTrueValidationDelegate(Rule rule, Clause cl
         yield return new Violation("RETURNS_TRUE doesn't take data", rule, clause);
     }
 }
-```
 
 var analyzer = new Analyzer();
 analyzer.SetOperation(new OatOperation(Operation.Custom, analyzer)
