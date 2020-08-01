@@ -29,6 +29,14 @@ A `Clause` contains:
 * `Invert`, a boolean indicating if the result of the Clause should be inverted
 * `Capture`, a boolean indicating if the result of the Clause should be captured
 
+Clauses for Custom Operations also contain
+* A `CustomOperation` specifier
+- Required if using a [Delegate](https://github.com/microsoft/OAT/wiki/)
+- Optional if using a Lambda
+* A `Lambda` expression to execute (if not using Delegates)
+* A `Imports` List of strings for import statements, (for example `System.IO`) if the Lambda used requires imports
+* A `References` List of strings for assemblies to load using `Assembly.Load` for the Lambda
+
 ## Expressions
 
 The `Expression` in a rule is a user specified boolean expression across the defined `Clauses`' Labels in the `Rule`.
