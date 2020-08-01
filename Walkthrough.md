@@ -66,7 +66,7 @@ new VehicleRule("Motorcycle"){
 }
 ```
 
-Trucks cause a lot of wear on roads, so we could add a higher toll based on axles
+Trucks cause a lot of wear on roads, so we could add a higher toll
 ```csharp
 new VehicleRule("Regular Truck")
 {
@@ -306,7 +306,7 @@ Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 
 ## Weigh Station
 
-Let's say we want to leverage our toll processor and create some logic for a weigh station. The data available about each vehicle at a weigh station is larger so we need more complex objects to represent it.
+Let's say we want to leverage our toll processor and create some logic for a weigh station.  We have more data available and need some more structures to hold it.
 
 ```csharp
 class Vehicle
@@ -359,7 +359,7 @@ new VehicleRule("No CDL")
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Driver.License.Endorsements", OPERATION.CONTAINS)
+        new Clause("Driver.License.Endorsements", Operation.Contains)
         {
             Invert = true,
             Data = new List<string>()
@@ -379,7 +379,7 @@ new VehicleRule("Expired License"){
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Driver.License.Expiration", OPERATION.IS_EXPIRED);
+        new Clause("Driver.License.Expiration", Operation.IsExpired);
     }
 }
 ```
@@ -410,7 +410,8 @@ if (state1 is Vehicle vehicle)
         return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
     }
 }
-return new OperationResult(false, null);"},
+return new OperationResult(false, null);"
+        },
         new Clause(Operation.Equals, "VehicleType")
         {
             Label = "IsTruck",
@@ -512,7 +513,7 @@ new VehicleRule("Overweight")
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause(OPERATION.CUSTOM)
+        new Clause(Operation.Custom)
         {
             Label = "Overweight",
             CustomOperation = "OVERWEIGHT",
