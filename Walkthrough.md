@@ -384,38 +384,7 @@ new VehicleRule("Expired License"){
 }
 ```
 
-### Using a Script
-Instead of instantiating an OatOperation you can also provide a C# script to evaluate.
-```csharp
-new VehicleRule("Overweight")
-{
-    Cost = 50,
-    Severity = 9,
-    Expression = "Overweight",
-    Target = "Vehicle",
-    Clauses = new List<Clause>()
-    {
-        new Clause(Operation.Custom)
-        {
-            Label = "Overweight",
-            Script = new ScriptData(@"          
-if (state1 is Vehicle vehicle)
-{
-var res = vehicle.Weight > vehicle.Capacity;
-if ((res && !clause.Invert) || (clause.Invert && !res))
-{
-// The rule applies and is true and the capture is available if capture is enabled
-return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
-}
-}
-return new OperationResult(false, null);",
-                imports: new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
-                references: new List<string>(){ "OAT.Tests" }),
-            Capture = true
-        }
-    }
-}
-```
+
 ### Processing
 Lets Create some trucks and run them through.
 ```csharp
@@ -523,4 +492,37 @@ var res = analyzer.GetCaptures(rules, overweightTruck);
 var weight = ((TypedClauseCapture<int>)res.First().Captures[0]).Result;
 
 Assert.IsTrue(weight == 30000);
+```
+
+### Using a Script
+Instead of instantiating an OatOperation you can also provide a C# script to evaluate.
+```csharp
+new VehicleRule("Overweight")
+{
+    Cost = 50,
+    Severity = 9,
+    Expression = "Overweight",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            Label = "Overweight",
+            Script = new ScriptData(@"          
+if (state1 is Vehicle vehicle)
+{
+var res = vehicle.Weight > vehicle.Capacity;
+if ((res && !clause.Invert) || (clause.Invert && !res))
+{
+// The rule applies and is true and the capture is available if capture is enabled
+return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+}
+}
+return new OperationResult(false, null);",
+                imports: new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
+                references: new List<string>(){ "OAT.Tests" }),
+            Capture = true
+        }
+    }
+}
 ```
