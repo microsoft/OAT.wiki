@@ -32,10 +32,9 @@ A `Clause` contains:
 Clauses for Custom Operations also contain
 * A `CustomOperation` specifier
 - Required if using a [Delegate](https://github.com/microsoft/OAT/wiki/)
-- Optional if using a Lambda
-* A `Lambda` expression to execute (if not using Delegates)
-* A `Imports` List of strings for import statements, (for example `System.IO`) if the Lambda used requires imports
-* A `References` List of strings for assemblies to load using `Assembly.Load` for the Lambda
+- Optional if using a Script
+* They may include a [Script](https://github.com/microsoft/OAT/wiki/Scripts) to execute
+- Must be null if using a Delegate
 
 ## Expressions
 
