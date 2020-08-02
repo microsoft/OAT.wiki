@@ -384,41 +384,34 @@ new VehicleRule("Expired License"){
 }
 ```
 
-### Using a Lambda
-Instead of instantiating an OatOperation you can also provide a string lambda to evaluate.
+### Using a Script
+Instead of instantiating an OatOperation you can also provide a C# script to evaluate.
 ```csharp
-new VehicleRule("Overweight Truck")
+new VehicleRule("Overweight")
 {
     Cost = 50,
     Severity = 9,
-    Expression = "Overweight AND IsTruck",
+    Expression = "Overweight",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
         new Clause(Operation.Custom)
         {
             Label = "Overweight",
-            Imports = new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
-            References = new List<string>(){ "OAT.Tests" },
-            Lambda =@"          
+            Script = new ScriptData(@"          
 if (state1 is Vehicle vehicle)
 {
-    var res = vehicle.Weight > vehicle.Capacity;
-    if ((res && !clause.Invert) || (clause.Invert && !res))
-    {
-        // The rule applies and is true and the capture is available if capture is enabled
-        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
-    }
+var res = vehicle.Weight > vehicle.Capacity;
+if ((res && !clause.Invert) || (clause.Invert && !res))
+{
+// The rule applies and is true and the capture is available if capture is enabled
+return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
 }
-return new OperationResult(false, null);"
-        },
-        new Clause(Operation.Equals, "VehicleType")
-        {
-            Label = "IsTruck",
-            Data = new List<string>()
-            {
-                "Truck"
-            }
+}
+return new OperationResult(false, null);",
+                imports: new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
+                references: new List<string>(){ "OAT.Tests" }),
+            Capture = true
         }
     }
 }
