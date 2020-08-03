@@ -1,6 +1,15 @@
 In addition to defining a [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) a Clause can also specify a Script to execute.
 
-To provide a script set the Operation of the Clause to custom, and the `Script` property to a `ScriptData` containing your code.
+To provide a script set the Operation of the Clause to Custom, and the `Script` property to a `ScriptData` containing your code.
+
+To enable Scripts, set `RunScripts` to true in the Analyzer.  
+
+```csharp
+var analyzer = new Analyzer();
+analyzer.RunScripts = true;
+```
+
+Enabling Scripting means trusting that the Rules you are processing are not malicious.  Scripts are not sandboxed.
 
 ### Arguments Passed to your Script
 Your script will be passed an OperationArguments class with these fields to process.
