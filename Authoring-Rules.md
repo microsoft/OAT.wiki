@@ -177,3 +177,67 @@ var mixedClauseLabels = new Rule(RuleName)
     }
 };
 ```
+
+# Custom Operations
+
+## Defined with a Delegate
+You can implement custom behavior to be triggered when a clause is encountered.
+
+This rule references a defined [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) to check if a Truck is overweight.
+
+This example is from the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough).
+
+```csharp
+new VehicleRule("Overweight Truck")
+{
+    Cost = 50,
+    Severity = 9,
+    Expression = "Overweight AND IsTruck",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            Label = "Overweight",
+            CustomOperation = "OverweightOperation"
+        },
+        new Clause(Operation.Equals, "VehicleType")
+        {
+            Label = "IsTruck",
+            Data = new List<string>()
+            {
+                "Truck"
+            }
+        }
+    }
+},
+
+var OverweightOperation = new OatOperation(Operation.Custom, analyzer)
+{
+    CustomOperation = "OverweightOperation",
+    OperationDelegate = OverweightOperationDelegate,
+    ValidationDelegate = OverweightOperationValidationDelegate
+};
+
+var analyzer = new Analyzer();
+analyzer.SetOperation(OverweightOperation);
+```
+
+## Defined with a Script
+You can define the behavior for a Clause directly in the rule with a code snippet called a [Script](https://github.com/microsoft/OAT/wiki/Scripts).  
+
+This Script returns true if the object passed is a boolean and is true.
+```csharp
+var lambda = @"return new OperationResult(State1 is true, null);";
+
+var rule = new Rule("Lambda Rule")
+{
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            Script = new ScriptData(lambda)
+        }
+    }
+};
+```
