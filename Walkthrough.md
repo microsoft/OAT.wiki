@@ -300,7 +300,7 @@ var overweightTruck = new Vehicle()
 };
 
 var analyzer = new Analyzer();
-analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
+analyzer.SetOperation(OverWeightOperation);
 Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
@@ -449,14 +449,12 @@ var noCdl = new Vehicle()
 };
 
 var analyzer = new Analyzer();
-// We are using the Delegates defined in the Toll Booth example
-analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
-analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
+analyzer.SetOperation(OverWeightOperation);
 
 Assert.IsFalse(analyzer.EnumerateRuleIssues(rules).Any()); // No issues with our rules
 
 Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
-Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight"));
+Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight Truck"));
 Assert.IsTrue(analyzer.Analyze(rules, noCdl).Any(x => x.Name == "No CDL"));
 Assert.IsTrue(analyzer.Analyze(rules, expiredLicense).Any(x => x.Name == "Expired License"));
 ```
@@ -508,15 +506,15 @@ new VehicleRule("Overweight")
         new Clause(Operation.Custom)
         {
             Label = "Overweight",
-            Script = new ScriptData(@"          
+            Script = new ScriptData(code: @"          
 if (state1 is Vehicle vehicle)
 {
-var res = vehicle.Weight > vehicle.Capacity;
-if ((res && !clause.Invert) || (clause.Invert && !res))
-{
-// The rule applies and is true and the capture is available if capture is enabled
-return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
-}
+    var res = vehicle.Weight > vehicle.Capacity;
+    if ((res && !clause.Invert) || (clause.Invert && !res))
+    {
+        // The rule applies and is true and the capture is available if capture is enabled
+        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+    }
 }
 return new OperationResult(false, null);",
                 imports: new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
