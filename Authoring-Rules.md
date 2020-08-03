@@ -83,6 +83,8 @@ var violations = analyzer.EnumerateRuleIssues(rules)
 ## Simple Rule
 This is an example of a simple rule from the [toll system demo](https://github.com/microsoft/OAT/blob/main/OAT.Tests/VehicleDemo.cs) in the [walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough).
 
+This rule checks if a Vehicle object's VehicleType field is Equals to `Car`.
+
 ```csharp
 new VehicleRule("Normal Car"){
     Cost = 3,
@@ -90,44 +92,43 @@ new VehicleRule("Normal Car"){
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
             Data = new List<string>()
             {
-                "1000"
+                "Car"
             }
         }
     }
-}
+},
 ```
 ## Rule With Expression
-This is an example of a more complicated rule which uses an `OR` based `Expression` in order to match either a weight limit or a large number of axles.
+This is an example of a more complicated rule which uses an `AND` based `Expression` in order to match Cars that have more than two passengers.
 
 ```csharp
-new VehicleRule("Heavy or long")
-{
-    Cost = 10,
-    Severity = 3,
-    Expression = "Overweight OR Gt2Axles",
+new VehicleRule("Carpool Car"){
+    Cost = 2,
+    Severity = 2,
     Target = "Vehicle",
+    Expression = "IsCar AND OccupantsGT2",
     Clauses = new List<Clause>()
     {
-        new Clause("Weight", OPERATION.GT)
+        new Clause(Operation.Equals, "VehicleType")
         {
-            Label = "Overweight",
+            Label = "IsCar",
             Data = new List<string>()
             {
-                "4000"
+                "Car"
             }
         },
-        new Clause("Axles", OPERATION.GT)
+        new Clause(Operation.GreaterThan, "Occupants")
         {
-            Label = "Gt2Axles",
+            Label = "OccupantsGT2",
             Data = new List<string>()
             {
                 "2"
             }
-        }
+        },
     }
 },
 ```
