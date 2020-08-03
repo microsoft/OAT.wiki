@@ -38,7 +38,7 @@ Clauses for Custom Operations also contain
 
 ## Expressions
 
-The `Expression` in a rule is a user specified boolean expression across the defined `Clauses`' Labels in the `Rule`.
+The `Expression` in a rule is a user specified boolean expression across the defined `Clauses`' Labels in the `Rule`.  Expressions are evaluated left to right, parenthesis are respected.  Clause evaluation may be shortcutted when logically appropriate except that marking `Capture = true` will always ensure a clause runs.
 
 These are some examples of Valid Expressions:
 ```
@@ -56,6 +56,7 @@ FOO BAR OR     // Each clause must be separated by an operator
 F(OO OR BA)R   // Clause Labels may not contain parenthesis
 F OO OR B AR   // Clause Labels may not contain spaces
 FOO O R BAR    // Operations may not contain spaces
+( FOO OR BAR ) // Parenthesis may not be separated from the label by a space
 ```
 
 Expressions can be created using any of the standard [boolean operators](https://github.com/microsoft/OAT/blob/main/OAT/BoolOperator.cs) in addition to parenthesis.
