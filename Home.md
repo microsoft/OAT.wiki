@@ -1,12 +1,18 @@
-Object Anaylsis Toolkit (OAT) is a rules processing engine to apply provided rules against arbitrary objects
+## Quick References
 
-* [Rules](https://github.com/microsoft/OAT/blob/main/OAT/Rule.cs) contain a Target, a Severity, a boolean Expression and a List of [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) which are applied to the targeted object.
-* [Clauses](https://github.com/microsoft/OAT/blob/main/OAT/Clause.cs) perform a specified [Operation](https://github.com/microsoft/OAT/blob/main/OAT/Operation.cs) on a specified Field of a Target.  The Field can be any property or subproperty or field of the object specified with dot notation to separate levels. 
-* The Analyzer has 4 [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) extensibility points and the built-in operators can also be overridden with delegates.
+* [Authoring Rules](https://github.com/microsoft/OAT/wiki/Authoring-Rules) specifies how to create Rules for OAT.
+* [Delegates](https://github.com/microsoft/OAT/wiki/Delegates) explores the extensibility points available in OAT via delegate declarations.
+* [Scripts](https://github.com/microsoft/OAT/wiki/Scripts) covers usage of using Scripts directly embedded in your Rules.
 
-## Basic Usage
+## Overview
 
-The basic usage of OAT is applying rules to targets using the Analyze function.
+Object Anaylsis Toolkit (OAT) is a meta-programming engine for processing objects using a run-time supplied Rule Set.  
+
+`Rules` contain a boolean `Expression` evaluated over the `Clauses` inside the rule. Each `Clause` performs a specified operation on the `Target` object's `Field`.  See [Authoring Rules](https://github.com/microsoft/OAT/wiki/Authoring-Rules) for a detailed explanation of Rules and Clauses.
+
+## Usage
+
+The simplest usage of OAT is to check if `Rules` apply to objects.
 
 ```csharp
 object target;
@@ -15,40 +21,67 @@ var analyzer = new Analyzer();
 var rulesWhichApply = analyzer.Analyze(rules,target);
 ```
 
-## Capturing
-
-OAT also supports capturing the results of clauses.
-
-```csharp
-object target;
-IEnumerable<Rule> rules;
-var analyzer = new Analyzer();
-var res = analyzer.GetCaptures(rules, target);
-```
-
 ## Example
 This sample from the the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) captures the weight of Overweight vehicles
 
 ```csharp
-
 var overweightTruck = new Vehicle()
 {
     Weight = 30000,
     Capacity = 20000,
+    VehicleType = VehicleType.Truck
 };
 
+var overweightCar = new Vehicle()
+{
+    Weight = 6000,
+    Capacity = 5000,
+    VehicleType = VehicleType.Car
+};
+
+var okayTruck = new Vehicle()
+{
+    Weight = 20000,
+    Capacity = 20000,
+    VehicleType = VehicleType.Truck
+};
+
+// Set up our Analyzer with the Custom Overweight Operation (see below)
 var analyzer = new Analyzer();
 analyzer.SetOperation(OverWeightOperation);
+
+// Collect the captures from Rules which apply
 var res = analyzer.GetCaptures(rules, overweightTruck);
+
 // We get the First Rule capture and the First Clause Capture
-// Since this is our custom operation on an int we know we should get back a TypedClauseCapture<int>
+// Since this is our OverweightOperation on an int we know we should get back a TypedClauseCapture<int>
 var weight = ((TypedClauseCapture<int>)res.First().Captures[0]).Result;
 
+// And we've captured the weight over the overweightTruck
 Assert.IsTrue(weight == 30000);
+
+// The Rule doesn't apply to our Car and Truck that isn't overweight
+Assert.IsFalse(analyzer.Analyze(rules, overweightCar).Any());
+Assert.IsFalse(analyzer.Analyze(rules, okayTruck).Any());
+```
+class Vehicle
+{
+    public int Weight;
+    public int Capacity { get; set; }
+    public VehicleType VehicleType { get; internal set; }
+}
+
+enum VehicleType
+{
+    Motorcycle,
+    Car,
+    Truck
+}
 
 var overweightRule = new VehicleRule("Overweight Truck")
 {
-    Expression = "Overweight",
+    // Both clauses must be true for this Rule to apply
+    Expression = "Overweight AND IsTruck",
     Target = "Vehicle",
     Clauses = new List<Clause>()
     {
@@ -57,6 +90,11 @@ var overweightRule = new VehicleRule("Overweight Truck")
             Label = "Overweight",
             CustomOperation = "OVERWEIGHT",
             Capture = true
+        },
+        new Clause(Operation.Equals)
+        {
+            Label = "IsTruck",
+            Data = new List<string>() { "Truck" }
         }
     }
 }
