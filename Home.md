@@ -63,7 +63,7 @@ Assert.IsTrue(weight == 30000);
 // The Rule doesn't apply to our Car and Truck that isn't overweight
 Assert.IsFalse(analyzer.Analyze(rules, overweightCar).Any());
 Assert.IsFalse(analyzer.Analyze(rules, okayTruck).Any());
-```
+
 class Vehicle
 {
     public int Weight;
