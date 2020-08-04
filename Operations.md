@@ -850,7 +850,7 @@ return new OperationResult(false, null);",
     },
 };
 
-var analyzer = new Analyzer();
+var analyzer = new Analyzer(new AnalyzerOptions(runScripts: true));
 
 var issues = analyzer.EnumerateRuleIssues(rules).ToList();
 
