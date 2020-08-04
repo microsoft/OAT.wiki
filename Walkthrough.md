@@ -493,7 +493,7 @@ Assert.IsTrue(weight == 30000);
 ```
 
 ### Using a Script
-Instead of instantiating an OatOperation you can also provide a C# script to evaluate.
+Instead of instantiating an OatOperation you can also provide a C# [Script](https://github.com/microsoft/OAT/wiki/Scripts) to evaluate.
 ```csharp
 new VehicleRule("Overweight")
 {
