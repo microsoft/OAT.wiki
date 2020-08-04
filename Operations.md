@@ -742,49 +742,55 @@ b. That lambda returns true.
 ### Captures
 - May return a capture as anything that inherits from `ClauseCapture`.
 
-### Example
+### Delegate Example
+You can create a [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) for custom operations. From the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) we have the overweight operation, which looks like this:
 ```csharp
-# First we have to set up our Operation's Delegate
-public (bool Applies, bool Result) OverweightOperationDelegate(Clause clause, 
-    IEnumerable<string>? valsToCheck, IEnumerable<KeyValuePair<string, string>> dictToCheck, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+public OperationResult OverweightOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
 {
-    if (clause.CustomOperation == "OVERWEIGHT")
+    if (state1 is Vehicle vehicle)
     {
-        if (state1 is Vehicle vehicle)
+        var res = vehicle.Weight > vehicle.Capacity;
+        if ((res && !clause.Invert) || (clause.Invert && !res))
         {
-            if (vehicle.Weight > vehicle.Capacity)
-            {
-                return (true, true);
-            }
+            // The rule applies and is true and the capture is available if capture is enabled
+            return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
         }
-        return (true, false);
     }
-    return (false, false);
+    return new OperationResult(false, null);
 }
+```
 
-# And the Delegate to ensure we can validate rules with our new operation
-public (bool Applies, IEnumerable<Violation> Violations) OverweightOperationValidationDelegate(Rule r, Clause c)
+The Overweight rule also has a validation delegate
+
+```csharp
+public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
 {
-    if (c.CustomOperation == "OVERWEIGHT")
+    var violations = new List<Violation>();
+    if (r.Target != "Vehicle")
     {
-        var violations = new List<Violation>();
-        if (r.Target != "Vehicle")
-        {
-            violations.Add(new Violation("Overweight operation requires a Vehicle object", r, c));
-        }
+        violations.Add(new Violation("Overweight operation requires a Vehicle object", r, c));
+    }
 
-        if (c.Data != null || c.DictData != null)
-        {
-            violations.Add(new Violation("Overweight operation takes no data.", r, c));
-        }
-        return (true, violations);
-    }
-    else
+    if (c.Data != null || c.DictData != null)
     {
-        return (false, Array.Empty<Violation>());
+        violations.Add(new Violation("Overweight operation takes no data.", r, c));
     }
+    return violations;
 }
-
+```
+Now we can instantiate our operation
+```csharp
+var analyzer = new Analyzer();
+OatOperation OverweightOperation = new OatOperation(Operation.Custom, analyzer)
+{
+    CustomOperation = "OVERWEIGHT",
+    OperationDelegate = OverweightOperationDelegate,
+    ValidationDelegate = OverweightOperationValidationDelegate
+};
+analyzer.SetOperation(OverWeightOperation);
+```
+With our operation set we can test it.
+```csharp
 var overweightTruck = new Vehicle()
 {
     Weight = 30000,
@@ -805,10 +811,6 @@ var rules = new Rule[] {
     },
 };
 
-var analyzer = new Analyzer();
-analyzer.CustomOperationDelegates.Add(OverweightOperationDelegate);
-analyzer.CustomOperationValidationDelegates.Add(OverweightOperationValidationDelegate);
-
 var issues = analyzer.EnumerateRuleIssues(rules).ToList();
 
 Assert.IsFalse(issues.Any());
@@ -816,7 +818,8 @@ Assert.IsFalse(issues.Any());
 Assert.IsTrue(analyzer.Analyze(rules,overweightTruck).Any());
 ```
 
-### Lambda Example
+### Script Example
+Instead of using a Delegate you can provide a [Script](https://github.com/microsoft/OAT/wiki/Scripts/) inline to run.
 ```csharp
 var overweightTruck = new Vehicle()
 {
