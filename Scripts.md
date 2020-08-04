@@ -2,13 +2,14 @@ In addition to defining a [Delegate](https://github.com/microsoft/OAT/wiki/Deleg
 
 To provide a script set the Operation of the Clause to Custom, and the `Script` property to a `ScriptData` containing your code.
 
+Enabling Scripting means trusting that the Rules you are processing are not malicious.  Scripts are not sandboxed.
+
 To enable Scripts, set `RunScripts` to true in the Analyzer.  
 
 ```csharp
 var analyzer = new Analyzer(new AnalyzerOptions(runScripts: true));
 ```
 
-Enabling Scripting means trusting that the Rules you are processing are not malicious.  Scripts are not sandboxed.
 
 ### Arguments Passed to your Script
 Your script will be passed an OperationArguments class with these fields to process.
