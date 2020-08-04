@@ -22,7 +22,7 @@ var rulesWhichApply = analyzer.Analyze(rules,target);
 ```
 
 ## Example
-This sample from the the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) captures the weight of Overweight vehicles
+This sample from the the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) captures the weight of Overweight vehicles.  It uses a two clause AND expression and a Custom `OverweightOperation` delegate.
 
 ```csharp
 var overweightTruck = new Vehicle()
