@@ -39,7 +39,12 @@ var overweightTruck = new Vehicle()
 
 var analyzer = new Analyzer();
 analyzer.SetOperation(OverWeightOperation);
-Assert.IsTrue(analyzer.Analyze(new Rule[] { overweightRule }, overweightTruck).Any(x => x.Equals(overweightRule));
+var res = analyzer.GetCaptures(rules, overweightTruck);
+// We get the First Rule capture and the First Clause Capture
+// Since this is our custom operation on an int we know we should get back a TypedClauseCapture<int>
+var weight = ((TypedClauseCapture<int>)res.First().Captures[0]).Result;
+
+Assert.IsTrue(weight == 30000);
 
 var overweightRule = new VehicleRule("Overweight Truck")
 {
@@ -50,7 +55,8 @@ var overweightRule = new VehicleRule("Overweight Truck")
         new Clause(Operation.Custom)
         {
             Label = "Overweight",
-            CustomOperation = "OVERWEIGHT"
+            CustomOperation = "OVERWEIGHT",
+            Capture = true
         }
     }
 }
