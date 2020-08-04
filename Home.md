@@ -26,9 +26,71 @@ var analyzer = new Analyzer();
 var res = analyzer.GetCaptures(rules, target);
 ```
 
-## Detailed Usage
+## Example
+This sample from the the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) captures the weight of Overweight vehicles
 
-Check the [Walkthrough](https://github.com/microsoft/OAT/wiki/Walkthrough) for a detailed example of usage.
+```csharp
+
+var overweightTruck = new Vehicle()
+{
+    Weight = 30000,
+    Capacity = 20000,
+};
+
+var analyzer = new Analyzer();
+analyzer.SetOperation(OverWeightOperation);
+Assert.IsTrue(analyzer.Analyze(new Rule[] { overweightRule }, overweightTruck).Any(x => x.Equals(overweightRule));
+
+var overweightRule = new VehicleRule("Overweight Truck")
+{
+    Expression = "Overweight",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            Label = "Overweight",
+            CustomOperation = "OVERWEIGHT"
+        }
+    }
+}
+
+OatOperation OverweightOperation = new OatOperation(Operation.Custom, analyzer)
+{
+    CustomOperation = "OVERWEIGHT",
+    OperationDelegate = OverweightOperationDelegate,
+    ValidationDelegate = OverweightOperationValidationDelegate
+};
+
+public OperationResult OverweightOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+{
+    if (state1 is Vehicle vehicle)
+    {
+        var res = vehicle.Weight > vehicle.Capacity;
+        if ((res && !clause.Invert) || (clause.Invert && !res))
+        {
+            // The rule applies and is true and the capture is available if capture is enabled
+            return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+        }
+    }
+    return new OperationResult(false, null);
+}
+
+public IEnumerable<Violation> OverweightOperationValidationDelegate(Rule r, Clause c)
+{
+    var violations = new List<Violation>();
+    if (r.Target != "Vehicle")
+    {
+        violations.Add(new Violation("Overweight operation requires a Vehicle object", r, c));
+    }
+
+    if (c.Data != null || c.DictData != null)
+    {
+        violations.Add(new Violation("Overweight operation takes no data.", r, c));
+    }
+    return violations;
+}
+```
 
 # Contributing
 
