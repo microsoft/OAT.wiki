@@ -203,7 +203,50 @@ Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2);
 Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
 ```
 
-## Extending Logical Analyzer with an Operation
+## Weigh Station
+
+Let's say we want to leverage our toll processor and create some logic for a weigh station.  We have more data available and need some more structures to hold it.
+
+```csharp
+class Vehicle
+{
+    public int Weight;
+    public int Axles { get; set; }
+    public int Occupants { get; set; }
+    public int Capacity { get; set; }
+    public Driver? Driver { get; set; }
+    public VehicleType VehicleType { get; internal set; }
+}
+
+enum VehicleType
+{
+    Motorcycle,
+    Car,
+    Truck
+}
+
+class Driver
+{
+    public DriverLicense? License { get; set; }
+}
+
+class DriverLicense
+{
+    public Endorsements Endorsements { get; set; }
+    public DateTime Expiration { get; set; }
+}
+
+[Flags]
+enum Endorsements
+{
+    Motorcycle = 1,
+    Auto = 2,
+    CDL = 4
+}
+```
+
+
+### Extending Logical Analyzer with an Operation
 
 The next step might be to create a rule that checks if a truck is over its capacity. 
 
@@ -310,47 +353,6 @@ analyzer.SetOperation(OverWeightOperation);
 Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
 ```
 
-## Weigh Station
-
-Let's say we want to leverage our toll processor and create some logic for a weigh station.  We have more data available and need some more structures to hold it.
-
-```csharp
-class Vehicle
-{
-    public int Weight;
-    public int Axles { get; set; }
-    public int Occupants { get; set; }
-    public int Capacity { get; set; }
-    public Driver? Driver { get; set; }
-    public VehicleType VehicleType { get; internal set; }
-}
-
-enum VehicleType
-{
-    Motorcycle,
-    Car,
-    Truck
-}
-
-class Driver
-{
-    public DriverLicense? License { get; set; }
-}
-
-class DriverLicense
-{
-    public Endorsements Endorsements { get; set; }
-    public DateTime Expiration { get; set; }
-}
-
-[Flags]
-enum Endorsements
-{
-    Motorcycle = 1,
-    Auto = 2,
-    CDL = 4
-}
-```
 ### Accessing an Enum Flags subproperty
 For our first rule, we want want to check to make sure the driver has a CDL.  
 
