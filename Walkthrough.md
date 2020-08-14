@@ -411,6 +411,8 @@ var truck = new Vehicle()
     }
 };
 
+Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
+
 var overweightTruck = new Vehicle()
 {
     Weight = 30000,
@@ -425,6 +427,8 @@ var overweightTruck = new Vehicle()
         }
     }
 };
+
+Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight Truck"));
 
 var expiredLicense = new Vehicle()
 {
@@ -441,6 +445,8 @@ var expiredLicense = new Vehicle()
     }
 };
 
+Assert.IsTrue(analyzer.Analyze(rules, expiredLicense).Any(x => x.Name == "Expired License"));
+
 var noCdl = new Vehicle()
 {
     Weight = 20000,
@@ -456,15 +462,13 @@ var noCdl = new Vehicle()
     }
 };
 
+Assert.IsTrue(analyzer.Analyze(rules, noCdl).Any(x => x.Name == "No CDL"));
+
 var analyzer = new Analyzer();
 analyzer.SetOperation(OverWeightOperation);
 
 Assert.IsFalse(analyzer.EnumerateRuleIssues(rules).Any()); // No issues with our rules
 
-Assert.IsTrue(!analyzer.Analyze(rules, truck).Any()); // Compliant - no rules matched
-Assert.IsTrue(analyzer.Analyze(rules, overweightTruck).Any(x => x.Name == "Overweight Truck"));
-Assert.IsTrue(analyzer.Analyze(rules, noCdl).Any(x => x.Name == "No CDL"));
-Assert.IsTrue(analyzer.Analyze(rules, expiredLicense).Any(x => x.Name == "Expired License"));
 ```
 
 ### Capturing
