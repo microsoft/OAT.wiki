@@ -155,7 +155,8 @@ Now we can take our list of rules and calculate the cost for each vehicle.
 MaxBy is from [MoreLinq](https://github.com/morelinq/MoreLINQ)
 
 ```csharp
-// This gets the maximum severity rule that is applied and gets the cost of that rule, if no rules 0 cost
+// This gets the maximum severity rule that is applied
+//  and gets the cost of that rule, if no rules 0 cost
 int GetCost(Vehicle vehicle, Analyzer analyzer, IEnumerable<Rule> rules)
 {
     return ((VehicleRule)analyzer.Analyze(rules, vehicle)
