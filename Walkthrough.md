@@ -525,7 +525,8 @@ if (state1 is Vehicle vehicle)
     if ((res && !clause.Invert) || (clause.Invert && !res))
     {
         // The rule applies and is true and the capture is available if capture is enabled
-        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+        return new OperationResult(true, clause.Capture ? 
+          new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
     }
 }
 return new OperationResult(false, null);",
