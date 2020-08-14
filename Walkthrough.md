@@ -21,7 +21,8 @@ enum VehicleType
 {
     Motorcycle,
     Car,
-    Truck
+    Truck,
+    Bus
 }
 ```
 
