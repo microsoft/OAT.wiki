@@ -212,15 +212,19 @@ We can accomplish this by extending Logical Analyzer with custom [Delegates](htt
 ### Delegate Declaration
 Our delegate for the overweight operation for example looks like this:
 ```csharp
-public OperationResult OverweightOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+public OperationResult OverweightOperationDelegate(Clause clause, 
+    object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
 {
     if (state1 is Vehicle vehicle)
     {
         var res = vehicle.Weight > vehicle.Capacity;
         if ((res && !clause.Invert) || (clause.Invert && !res))
         {
-            // The rule applies and is true and the capture is available if capture is enabled
-            return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+            // The rule applies and is true and the capture is available 
+            //  if capture is enabled
+            return new OperationResult(true, clause.Capture ? 
+               new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) :
+               null);
         }
     }
     return new OperationResult(false, null);
