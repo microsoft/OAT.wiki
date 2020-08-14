@@ -44,7 +44,7 @@ new VehicleRule("Normal Car"){
             }
         }
     }
-},
+}
 ```
 
 Now this leaves out motorcycles, so lets add a smaller toll for them
