@@ -10,6 +10,7 @@ To enable Scripts, set `RunScripts` to true in the Analyzer.
 var analyzer = new Analyzer(new AnalyzerOptions(runScripts: true));
 ```
 
+_Running Scripts is not supported in the GUI._
 
 ### Arguments Passed to your Script
 Your script will be passed an OperationArguments class with these fields to process.
