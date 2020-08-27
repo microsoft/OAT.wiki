@@ -1,5 +1,7 @@
 OAT operates by checking if Rules apply to targeted objects. This page documents the format for specifying those rules.
 
+OAT has a Rules Authoring PWA available to use in your browser: https://microsoft.github.io/OAT/.
+
 # Rule Basics
 
 A `Rule` contains 
