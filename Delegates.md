@@ -81,7 +81,8 @@ public ReturnTrueOperation(Analyzer analyzer) : base(Operation.Custom, analyzer)
 ### Operation Delegate
 This simple delegate just returns true.
 ```csharp
-internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2, 
+    IEnumerable<ClauseCapture>? captures)
 {
     return new OperationResult(true);
 }
@@ -110,7 +111,8 @@ public class ReturnTrueOperation : OatOperation
         ValidationDelegate = NoOperationValidationDelegate;
     }
 
-    internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+    internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2,
+        IEnumerable<ClauseCapture>? captures)
     {
         return new OperationResult(true);
     }
@@ -131,14 +133,15 @@ For example, if you wanted to be able to identify which regular expression match
 
 ```csharp
 /// <summary>
-/// The default Regex operation
+/// The overridden Regex With Indices operation operation
 /// </summary>
-public class RegexOperation : OatOperation
+public class RegexWithIndicesOperation : OatOperation
 {
-    private readonly ConcurrentDictionary<(string, RegexOptions), Regex?> RegexCache = new ConcurrentDictionary<(string, RegexOptions), Regex?>();
+    private readonly ConcurrentDictionary<(string, RegexOptions), Regex?> RegexCache = 
+        new ConcurrentDictionary<(string, RegexOptions), Regex?>();
 
     /// <summary>
-    /// Create an OatOperation given an analyzer
+    /// Create a RegexWithIndicesOperation given an analyzer
     /// </summary>
     /// <param name="analyzer">The analyzer context to work with</param>
     public RegexWithIndicesOperation(Analyzer analyzer) : base(Operation.Regex, analyzer)
@@ -147,11 +150,11 @@ public class RegexOperation : OatOperation
         ValidationDelegate = RegexWithIndicesValidationDelegate;
     }
 
-    private IEnumerable<Violation> RegexWithIndicesValidationDelegate(Rule rule, Clause clause)
+    internal IEnumerable<Violation> RegexWithIndicesValidationDelegate(Rule rule, Clause clause)
     {
         if (clause.Data?.Count == null || clause.Data?.Count == 0)
         {
-            yield return new Violation(string.Format(Strings.Get("Err_ClauseNoData"), rule.Name, clause.Label ?? rule.Clauses.IndexOf(clause).ToString(CultureInfo.InvariantCulture)), rule, clause);
+            yield return new Violation("No Data provided!", rule, clause);
         }
         else if (clause.Data is List<string> regexList)
         {
@@ -159,17 +162,18 @@ public class RegexOperation : OatOperation
             {
                 if (!Helpers.IsValidRegex(regex))
                 {
-                    yield return new Violation(string.Format(Strings.Get("Err_ClauseInvalidRegex"), rule.Name, clause.Label ?? rule.Clauses.IndexOf(clause).ToString(CultureInfo.InvariantCulture), regex), rule, clause);
+                    yield return new Violation("Invalid Regex", rule, clause);
                 }
             }
         }
         if (clause.DictData != null && clause.DictData?.Count > 0)
         {
-            yield return new Violation(string.Format(Strings.Get("Err_ClauseDictDataUnexpected"), rule.Name, clause.Label ?? rule.Clauses.IndexOf(clause).ToString(CultureInfo.InvariantCulture), clause.Operation.ToString()), rule, clause);
+            yield return new Violation("Dictionary Based Data Input is not allowed", rule, clause);
         }
     }
 
-    internal OperationResult RegexWithIndicesOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+    internal OperationResult RegexWithIndicesOperationDelegate(Clause clause, object? state1, object? state2,
+        IEnumerable<ClauseCapture>? captures)
     {
         (var stateOneList, _) = Analyzer?.ObjectToValues(state1) ?? (new List<string>(), new List<KeyValuePair<string, string>>());
         (var stateTwoList, _) = Analyzer?.ObjectToValues(state2) ?? (new List<string>(), new List<KeyValuePair<string, string>>());
@@ -225,11 +229,13 @@ public class RegexOperation : OatOperation
                 }
             }
             if (outmatches.Any()){
-                return new OperationResult(true, !clause.Capture ? null : new TypedClauseCapture<List<(int RegexIndex,Match Match)>>(clause, outmatches, state1, state2));
+                return new OperationResult(true, !clause.Capture ? null : 
+                    new TypedClauseCapture<List<(int RegexIndex,Match Match)>>(clause, outmatches, state1, state2));
             }
         }
         return new OperationResult(false, null);
     }
+    
     /// <summary>
     /// Converts a strings to a compiled regex.
     /// Uses an internal cache.
