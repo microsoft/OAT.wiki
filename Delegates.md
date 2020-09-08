@@ -60,69 +60,74 @@ public static (bool Processed,
 }
 ```
 
-### Custom Operation
+## Custom Operation
 The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.  Custom operations are also provided with the set of captures of previously evaluated clauses in the same rule.
 
-To create a custom Operation create a new `OatOperation` object and set the `OperationDelegate`.
+To create a custom Operation you will extend the `OatOperation` class.  For example, lets make an operation that always returns true.
 
-```csharp
-public delegate OperationResult OperationDelegate
-    (Clause clause, object? before, object? after, IEnumerable<ClauseCapture>? captures);
+### OatOperation Constructor
+In the constructor we specify that this is a Custom operation by providing `Operation.Custom` to the base constructor.  
 
-```
-For example
+We also specify the `CustomOperation` label.  You must use this label in your `Clause` to trigger the Operation.
 ```csharp
-OperationResult ReturnsTrueOperationDelegate(clause, before, after, captures) =>
+public ReturnTrueOperation(Analyzer analyzer) : base(Operation.Custom, analyzer)
 {
-    return new OperationResult(true, null);
+    CustomOperation = "ReturnTrue";
+    OperationDelegate = NoOperationOperationDelegate;
+    ValidationDelegate = NoOperationValidationDelegate;
 }
 ```
 
-In the [tests](https://github.com/microsoft/OAT/blob/dc3ecb3928e73eee10f354d9a22425e1c0eee7f4/OAT.Tests/ExpressionsTests.cs#L611) we test extending with a custom Operation 
+### Operation Delegate
+This simple delegate just returns true.
 ```csharp
-var analyzer = new Analyzer();
-analyzer.SetOperation(new OatOperation(Operation.Custom, analyzer)
+internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
 {
-    CustomOperation = "RETURN_TRUE",
-    OperationDelegate = ReturnsTrueOperationDelegate
-});
+    return new OperationResult(true);
+}
 ```
 
-### Rule Validation
-Along with your operation delegate you should also add a validation delegate for your custom operation.
-
+### Validation Delegate
+This delegate warns if you have provided extra data this operation doesn't need when specifying your Clause.
 ```csharp
-public delegate IEnumerable<Violation> Violations ValidationDelegate(Rule rule, Clause clause);
-```
-
-The [tests](https://github.com/microsoft/OAT/blob/main/OAT.Tests/ExpressionsTests.cs) contain this example of adding a validation delegate.
-```csharp
-private IEnumerable<Violation> ReturnTrueValidationDelegate(Rule rule, Clause clause)
+internal IEnumerable<Violation> ReturnTrueOperationValidationDelegate(Rule rule, Clause clause)
 {
-    if ((clause.Data?.Count > 0))
-    {
-        yield return new Violation("RETURNS_TRUE doesn't take data", rule, clause);
-    }
-    if (clause.DictData?.Count > 0)
-    {
-        yield return new Violation("RETURNS_TRUE doesn't take data", rule, clause);
+    if (clause.Data?.Any() || clause.DictData?.Any()){
+        yield return new Violation("No Data is expected.", rule, clause);
     }
 }
+```
 
-var analyzer = new Analyzer();
-analyzer.SetOperation(new OatOperation(Operation.Custom, analyzer)
+### Final Product
+
+```csharp
+public class ReturnTrueOperation : OatOperation
 {
-    CustomOperation = "RETURN_TRUE",
-    OperationDelegate = ReturnsTrueOperationDelegate,
-    ValidationDelegate = ReturnsTrueValidationDelegate
-});
+    public ReturnTrueOperation(Analyzer analyzer) : base(Operation.Custom, analyzer)
+    {
+        CustomOperation = "ReturnTrue";
+        OperationDelegate = NoOperationOperationDelegate;
+        ValidationDelegate = NoOperationValidationDelegate;
+    }
+
+    internal OperationResult ReturnTrueOperationOperationDelegate(Clause clause, object? state1, object? state2, IEnumerable<ClauseCapture>? captures)
+    {
+        return new OperationResult(true);
+    }
+
+    internal IEnumerable<Violation> ReturnTrueOperationValidationDelegate(Rule rule, Clause clause)
+    {
+        if (clause.Data?.Any() || clause.DictData?.Any()){
+            yield return new Violation("No Data is expected.", rule, clause);
+    }
+}
 ```
 
 ## Overriding Built-In Operations
 
 You can also override the built-in operations. 
 
-To override the built-in Operator you want to modify just set the Operation appropriately and call SetOperation as normal.
+To override the built-in Operator you want to modify just set the OatOperation object appropriately and call SetOperation as normal.
 
 ```csharp
 var analyzer = new Analyzer();
