@@ -728,17 +728,11 @@ Indicates a custom operation
 ### Takes
 - `Data` - A List<string>
 - `DictData` - A List<KeyValuePair<string,string>>
-- `CustomOperation` - A string identifying the custom operation
-- `Lambda` - A string containing a lambda to execute
-- `Imports` - a List<string> containing the imports to use for the lambda
-- `References` -a List<string> of assembly references to use for the lambda
+- `CustomOperation` - The Label matching a [Custom Operation Delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) you've set
 ### Returns
-`true` if either:
-1. A matching [custom operation delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) is found
+`true` if
+1. A [custom operation delegate](https://github.com/microsoft/OAT/wiki/Delegates#custom-operation) with a matching `CustomOperation` label is found.
 a. That delegate returns true.
-2. A `Lambda` is defined
-b. That lambda returns true.
-
 ### Captures
 - May return a capture as anything that inherits from `ClauseCapture`.
 
@@ -818,6 +812,19 @@ Assert.IsFalse(issues.Any());
 Assert.IsTrue(analyzer.Analyze(rules,overweightTruck).Any());
 ```
 
+## Script
+Indicates an Operation with a provided script
+### Takes
+- `Script` - A [ScriptData](https://microsoft.github.io/OAT/api/Microsoft.CST.OAT.ScriptData.html) object containing a Script to execute
+- `Data` - A List<string>
+- `DictData` - A List<KeyValuePair<string,string>>
+### Returns
+`true` if
+1. The provided `ScriptData` compiles 
+2. The `Script` returns `true` when passed the Data and States.
+### Captures
+- May return a capture as anything that inherits from `ClauseCapture`.
+
 ### Script Example
 Instead of using a Delegate you can provide a [Script](https://github.com/microsoft/OAT/wiki/Scripts/) inline to run.
 ```csharp
@@ -827,37 +834,38 @@ var overweightTruck = new Vehicle()
     Capacity = 20000,
 };
 
-var rules = new Rule[] {
-    new Rule("Overweight")
+new Rule("Overweight Script")
+{
+    Expression = "Overweight",
+    Target = "Vehicle",
+    Clauses = new List<Clause>()
     {
-        Target = "Vehicle",
-        Clauses = new List<Clause>()
+        new Clause(Operation.Script)
         {
-            new Clause(OPERATION.CUSTOM)
-            {
-                Imports = new List<string>() {"System", "Microsoft.CST.OAT.Tests"},
-                References = new List<string>(){ "OAT.Tests" },
-                Lambda =@"          
-if (state1 is Vehicle vehicle)
+            Label = "Overweight",
+                            Script = new ScriptData(code: @"
+if (State1 is Vehicle vehicle)
 {
     var res = vehicle.Weight > vehicle.Capacity;
-    if ((res && !clause.Invert) || (clause.Invert && !res))
+    if ((res && !Clause.Invert) || (Clause.Invert && !res))
     {
         // The rule applies and is true and the capture is available if capture is enabled
-        return new OperationResult(true, clause.Capture ? new TypedClauseCapture<int>(clause, vehicle.Weight, state1, state2) : null);
+        return new OperationResult(true, Clause.Capture ? new TypedClauseCapture<int>(Clause, vehicle.Weight, State1, State2) : null);
     }
 }
 return new OperationResult(false, null);",
-            }
+                imports: new List<string>() {"System", "Microsoft.CST.OAT.VehicleDemo"},
+                references: new List<string>(){ "VehicleDemo" }),
+            Capture = true
         }
-    },
+    }
 };
 
-var analyzer = new Analyzer(new AnalyzerOptions(runScripts: true));
 
-var issues = analyzer.EnumerateRuleIssues(rules).ToList();
+var analyzer = new Analyzer(new AnalyzerOptions(true));
 
-Assert.IsFalse(issues.Any());
+var ruleIssues = analyzer.EnumerateRuleIssues(rule);
+Assert.IsFalse(ruleIssues.Any());
 
-Assert.IsTrue(analyzer.Analyze(rules,overweightTruck).Any());
+Assert.IsTrue(analyzer.Analyze(new Rule[]{ rule },overweightTruck).Any());
 ```
