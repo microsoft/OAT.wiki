@@ -153,9 +153,11 @@ analyzer.Analyze(rule, null); // true
 ```
 ## Overriding Built-In Operations
 
-You can also override the built-in operations. 
+In addition to setting Custom Operations you can override the default operations if you would prefer different functionality.
 
-For example, if you wanted to be able to identify which regular expression matched when a Clause matches you could override the Regex operation.
+For example, if you wanted to be able to identify which regular expression matched when a Clause matches you could either create a custom operation for this purpose or override the Regex operation.  
+
+Note that this example changes the capture return type for the Regex operation to `TypedClauseCapture<List<(int,Match)>`.
 
 ```csharp
 /// <summary>
