@@ -61,14 +61,19 @@ public static (bool Processed,
 ```
 
 ## Custom Operation
-The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.  Custom operations are also provided with the set of captures of previously evaluated clauses in the same rule.
+The Custom Operation Delegate allows you to extend Logical Analyzer with your own custom operation or operations.  Custom Operations are also provided with the set of captures of previously evaluated clauses in the same rule.
 
-To create a custom Operation you will extend the `OatOperation` class.  For example, lets make an operation that always returns true.
-
-### OatOperation Constructor
-In the constructor we specify that this is a Custom operation by providing `Operation.Custom` to the base constructor.  
+To create a custom Operation you will extend the `OatOperation` class.
 
 We also specify the `CustomOperation` label.  You must use this label in your `Clause` to trigger the Operation.
+
+For example, lets make an operation that always returns true.
+
+### OatOperation Constructor
+In the constructor we specify that this is a Custom Operation by providing `Operation.Custom` to the base constructor.  
+
+We also pass `ReturnTrue` as the CustomOperation Label for this Operation.
+
 ```csharp
 public ReturnTrueOperation(Analyzer analyzer) : base(Operation.Custom, analyzer)
 {
@@ -100,7 +105,7 @@ internal IEnumerable<Violation> ReturnTrueOperationValidationDelegate(Rule rule,
 ```
 
 ### Final Product
-
+Here is the final ReturnTrueOperation class.
 ```csharp
 public class ReturnTrueOperation : OatOperation
 {
@@ -124,7 +129,28 @@ public class ReturnTrueOperation : OatOperation
     }
 }
 ```
+This is how you would create a rule using it.  Note setting the CustomOperation field appropriately.
+```csharp
+var rule = new Rule("Return True Rule")
+{
+    Clauses = new List<Clause>()
+    {
+        new Clause(Operation.Custom)
+        {
+            CustomOperation = "ReturnTrue"
+        }
+    }
+};
+```
+This is an example of using it on some objects
+```csharp
+var analyzer = new Analyzer();
+analyzer.SetOperation(new ReturnTrueOperation(analyzer));
+analyzer.Analyze(rule, true); // true
+analyzer.Analyze(rule, false); // true
+analyzer.Analyze(rule, null); // true
 
+```
 ## Overriding Built-In Operations
 
 You can also override the built-in operations. 
