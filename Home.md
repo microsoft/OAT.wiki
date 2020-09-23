@@ -1,3 +1,13 @@
+# Object Analysis Toolkit
+![Nuget](https://img.shields.io/nuget/v/Microsoft.CST.OAT?link=https://www.nuget.org/packages/Microsoft.CST.OAT/&link=https://www.nuget.org/packages/Microsoft.CST.OAT/) ![Nuget](https://img.shields.io/nuget/dt/Microsoft.CST.OAT?link=https://www.nuget.org/packages/Microsoft.CST.OAT/&link=https://www.nuget.org/packages/Microsoft.CST.OAT/)
+
+Object Analysis Toolkit (OAT) is a rules driven metaprogramming engine for arbitrary C# objects.
+
+## Getting OAT
+OAT is available on NuGet as [Microsoft.CST.OAT](https://www.nuget.org/packages/Microsoft.CST.OAT/).
+
+[OAT Blazor](https://microsoft.github.io/OAT/Blazor/) runs in your browser and allows you to Author Rules and test them in a Sandbox using Objects instantiated from your provided Assembly.
+
 ## Quick References
 
 * [Authoring Rules](https://github.com/microsoft/OAT/wiki/Authoring-Rules) specifies how to create Rules for OAT.
