@@ -3,6 +3,21 @@
 This is a quick walkthrough of using OAT to build a toll processing system and then a weigh station.  The sample code is available in the [tests](https://github.com/microsoft/OAT/blob/main/OAT.Tests/VehicleDemo.cs) as a runnable demo.
 
 ## Toll Booth
+We start by creating a tool booth that calculates the toll dynamically based on the rules which apply to a vehicle based on its properties. 
+
+### VehicleRule
+Each rule for a toll type has a cost associated with it. This isn’t a field in the Rule, but we can extend the class.
+```csharp
+    public class VehicleRule : Rule
+    {
+        public int Cost;
+
+        public VehicleRule(string name) : base(name)
+        {
+        }
+    }
+```
+
 ### Our Target Object
 
 In this case we are going to be operating on Vehicles.  So we create a simple vehicle class with a mix of fields and properties.
@@ -197,10 +212,10 @@ var motorcycle = new Vehicle()
 
 var analyzer = new Analyzer();
 
-Assert.IsTrue(GetCost(truck, analyzer, rules) == 10);
-Assert.IsTrue(GetCost(car, analyzer, rules) == 3);
-Assert.IsTrue(GetCost(carpool, analyzer, rules) == 2);
-Assert.IsTrue(GetCost(motorcycle, analyzer, rules) == 1);
+Assert.AreEqual(10, GetCost(truck, analyzer, rules));
+Assert.AreEqual(3, GetCost(car, analyzer, rules));
+Assert.AreEqual(2, GetCost(carpool, analyzer, rules));
+Assert.AreEqual(1, GetCost(motorcycle, analyzer, rules));
 ```
 
 ## Weigh Station
@@ -350,7 +365,7 @@ var overweightTruck = new Vehicle()
 
 var analyzer = new Analyzer();
 analyzer.SetOperation(OverWeightOperation);
-Assert.IsTrue(GetCost(overweightTruck, analyzer, rules) == 50);
+Assert. AreEqual(50, GetCost(overweightTruck, analyzer, rules));
 ```
 
 ### Accessing an Enum Flags subproperty
@@ -501,7 +516,7 @@ var res = analyzer.GetCaptures(rules, overweightTruck);
 // Since this is an operation on an int we know we should get back a TypedClauseCapture<int>
 var weight = ((TypedClauseCapture<int>)res.First().Captures[0]).Result;
 
-Assert.IsTrue(weight == 30000);
+Assert.AreEqual(30000, weight);
 ```
 
 ### Using a Script
