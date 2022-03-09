@@ -1,8 +1,13 @@
-In addition to defining a [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) a Clause can also specify a Script to execute.
+As an alternative to defining a [Delegate](https://github.com/microsoft/OAT/wiki/Delegates) a Clause can instead specify a C# Script to execute.
+
+### Security Note
+Enabling Scripting means trusting that the Rules you are processing are not malicious.  *Scripts are not sandboxed and allow execution of arbitrary code.* 
+
+To ensure that scripting isn’t enabled by mistake you will need to also include the [Microsoft.CST.OAT.Scripting](https://www.nuget.org/packages/Microsoft.CST.OAT.Scripting/) package and also set the flag to enable scripts when instantiating your analyzer. 
+
+### Using Scripts
 
 To provide a script set the Operation of the Clause to Custom, and the `Script` property to a `ScriptData` containing your code.
-
-Enabling Scripting means trusting that the Rules you are processing are not malicious.  Scripts are not sandboxed.
 
 To enable Scripts, set `RunScripts` to true in the Analyzer.  
 
